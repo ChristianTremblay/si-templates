@@ -1,8 +1,3 @@
-import sys
-from pathlib import Path
-
-import pytest
-
 # Assuming your functions are in 'template_loader.py'
 from si_templates import get_template
 
