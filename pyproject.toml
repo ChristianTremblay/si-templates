@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "si-templates"
+version = "0.1.0"
+description = "A package providing YAML templates for si-builder."
+readme = "README.md"
+requires-python = ">=3.8"
+# Add other metadata like authors, license, etc.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Use a recursive glob (**) to include YAML files in subdirectories.
+si_templates = ["templates/**/*.yaml"]
