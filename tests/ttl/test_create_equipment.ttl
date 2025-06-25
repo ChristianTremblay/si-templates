@@ -1,0 +1,466 @@
+# baseURI: http://data.ashrae.org/standard223/1.0/sample/test_create_equipment
+# imports: http://data.ashrae.org/standard223/1.0/model/all
+
+@prefix bob: <http://data.ashrae.org/standard223/si-builder#> .
+@prefix catalog: <http://example/catalog/manufacturer#> .
+@prefix ex1: <urn:ex/test_create_equipment/> .
+@prefix ex: <http://example/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix p223: <http://data.ashrae.org/proposal-to-standard223#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix s223: <http://data.ashrae.org/standard223#> .
+@prefix schema1: <http://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+
+
+
+<http://data.ashrae.org/standard223/1.0/data/test_create_equipment>
+  a owl:Ontology ;
+  rdfs:isDefinedBy <http://data.ashrae.org/standard223/1.0/sample/test_create_equipment> ;
+  rdfs:label "test_create_equipment" ;
+  owl:imports <http://data.ashrae.org/standard223/1.0/model/all> .
+
+<http://example/catalog/country#canada> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "Canada" .
+
+<http://example/catalog/country#china> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "China" .
+
+<http://example/catalog/country#france> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "France" .
+
+<http://example/catalog/country#germany> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "Germany" .
+
+<http://example/catalog/country#india> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "India" .
+
+<http://example/catalog/country#japan> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "Japan" .
+
+<http://example/catalog/country#mexico> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "Mexico" .
+
+<http://example/catalog/country#uk> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "United Kingdom" .
+
+<http://example/catalog/country#usa> a schema1:AdministrativeArea,
+        schema1:Country,
+        schema1:Place,
+        schema1:Thing ;
+    schema1:name "United States" .
+
+<http://example/catalog/manufacturer/jci/brand#facility_explorer> a schema1:Brand,
+        schema1:Intangible,
+        schema1:Thing ;
+    schema1:description "Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems." ;
+    schema1:name "Facility Explorer" ;
+    schema1:url <https://www.johnsoncontrols.com/buildings/products/facility-explorer> .
+
+<http://example/catalog/manufacturer/jci/brand#york> a schema1:Brand,
+        schema1:Intangible,
+        schema1:Thing ;
+    schema1:description "York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems." ;
+    schema1:name "York" ;
+    schema1:url <https://www.johnsoncontrols.com/york> .
+
+catalog:jci a schema1:Organization,
+        schema1:Thing ;
+    schema1:address [ a schema1:ContactPoint,
+                schema1:Intangible,
+                schema1:PostalAddress,
+                schema1:StructuredValue,
+                schema1:Thing ;
+            schema1:addressLocality "Milwaukee" ;
+            schema1:addressRegion "WI" ;
+            schema1:postalCode 53209 ;
+            schema1:streetAddress "5757 N Green Bay Ave" ] ;
+    schema1:brand <http://example/catalog/manufacturer/jci/brand#facility_explorer>,
+        <http://example/catalog/manufacturer/jci/brand#york> ;
+    schema1:description "Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions." ;
+    schema1:email "info@johnsoncontrols.com" ;
+    schema1:foundingDate "1885-11-20"^^xsd:date ;
+    schema1:legalName "Johnson Controls International plc" ;
+    schema1:logo [ a schema1:ImageObject,
+                schema1:Thing ;
+            schema1:contentUrl <https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png> ;
+            schema1:description "Official logo of Johnson Controls" ;
+            schema1:name "Johnson Controls Logo" ] ;
+    schema1:name "Johnson Controls" ;
+    schema1:slogan "Pioneering Tomorrow" ;
+    schema1:telephone "+1-414-524-1200" ;
+    schema1:url <https://www.johnsoncontrols.com/> .
+
+ex1:00001 a s223:Connectable,
+        s223:Equipment,
+        ex:EquipmentFromTemplate,
+        ex:ProductFromTemplate,
+        schema1:Product,
+        schema1:Thing ;
+    rdfs:label "JCI CGM09090" ;
+    s223:cnx ex1:00003,
+        ex1:00004,
+        ex1:00013,
+        ex1:00014,
+        ex1:00015,
+        ex1:00016,
+        ex1:00017,
+        ex1:00018,
+        ex1:00019,
+        ex1:00020,
+        ex1:00021 ;
+    s223:hasConnectionPoint ex1:00002,
+        ex1:00003,
+        ex1:00004,
+        ex1:00005,
+        ex1:00006,
+        ex1:00007,
+        ex1:00008,
+        ex1:00009,
+        ex1:00010,
+        ex1:00011,
+        ex1:00012,
+        ex1:00013,
+        ex1:00014,
+        ex1:00015,
+        ex1:00016,
+        ex1:00017,
+        ex1:00018,
+        ex1:00019,
+        ex1:00020,
+        ex1:00021 ;
+    schema1:brand <http://example/catalog/manufacturer/jci/brand#facility_explorer> ;
+    schema1:description "The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available." ;
+    schema1:manufacturer catalog:jci ;
+    schema1:model "F4-CGM09090-0" ;
+    schema1:name "F4-CGM09090-0" ;
+    schema1:sku "F4-CGM09090-0" ;
+    schema1:url <https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0&sellerId=ControlsPropel> ;
+    rdfs:comment "The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available." .
+
+ex1:00002 a s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:ElectricalConnectionPoint,
+        bob:Electricity_24VLN_1Ph_60HzConnectionPoint ;
+    rdfs:label "JCI CGM09090.electricalInlet" ;
+    s223:cnx ex1:00001 ;
+    s223:hasMedium s223:AC-24VLN-1Ph-60Hz ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00003 a s223:BidirectionalConnectionPoint,
+        s223:ConnectionPoint,
+        bob:RS485ConnectionPoint ;
+    rdfs:label "JCI CGM09090.fcbus" ;
+    s223:cnx ex1:00001 ;
+    s223:hasMedium s223:Signal-EIA485 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00004 a s223:BidirectionalConnectionPoint,
+        s223:ConnectionPoint,
+        bob:RS485ConnectionPoint ;
+    rdfs:label "JCI CGM09090.sabus" ;
+    s223:cnx ex1:00001 ;
+    s223:hasMedium s223:Signal-EIA485 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00005 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui1" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00006 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui2" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00007 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui3" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00008 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui4" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00009 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui5" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00010 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ui6" ;
+    s223:cnx ex1:00001 ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00011 a p223:BinaryInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.bi1" ;
+    s223:cnx ex1:00001 ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00012 a p223:BinaryInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.bi2" ;
+    s223:cnx ex1:00001 ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00013 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.bo1" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00014 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.bo2" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00015 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.bo3" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00016 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.co1" ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00017 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.co2" ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00018 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.co3" ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00019 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CGM09090.co4" ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00020 a p223:AnalogOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:ModulationSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ao1" ;
+    s223:hasMedium s223:Signal-Modulated ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00021 a p223:AnalogOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:ModulationSignalConnectionPoint ;
+    rdfs:label "JCI CGM09090.ao2" ;
+    s223:hasMedium s223:Signal-Modulated ;
+    s223:isConnectionPointOf ex1:00001 .
+
+ex1:00022 a s223:Connectable,
+        s223:Equipment,
+        ex:EquipmentFromTemplate,
+        ex:ProductFromTemplate,
+        schema1:Product,
+        schema1:Thing ;
+    rdfs:label "JCI CVM03050" ;
+    s223:cnx ex1:00024,
+        ex1:00025,
+        ex1:00031,
+        ex1:00032,
+        ex1:00033,
+        ex1:00034,
+        ex1:00035 ;
+    s223:hasConnectionPoint ex1:00023,
+        ex1:00024,
+        ex1:00025,
+        ex1:00026,
+        ex1:00027,
+        ex1:00028,
+        ex1:00029,
+        ex1:00030,
+        ex1:00031,
+        ex1:00032,
+        ex1:00033,
+        ex1:00034,
+        ex1:00035 ;
+    schema1:brand <http://example/catalog/manufacturer/jci/brand#facility_explorer> ;
+    schema1:description "The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers." ;
+    schema1:manufacturer catalog:jci ;
+    schema1:model "4-CVM03050-0" ;
+    schema1:name "F4-CGM09090-0" ;
+    schema1:sku "F4-CVM03050-0" ;
+    schema1:url <https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0&sellerId=ControlsPropel> ;
+    rdfs:comment "The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers." .
+
+ex1:00023 a s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:ElectricalConnectionPoint,
+        bob:Electricity_24VLN_1Ph_60HzConnectionPoint ;
+    rdfs:label "JCI CVM03050.electricalInlet" ;
+    s223:cnx ex1:00022 ;
+    s223:hasMedium s223:AC-24VLN-1Ph-60Hz ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00024 a s223:BidirectionalConnectionPoint,
+        s223:ConnectionPoint,
+        bob:RS485ConnectionPoint ;
+    rdfs:label "JCI CVM03050.fcbus" ;
+    s223:cnx ex1:00022 ;
+    s223:hasMedium s223:Signal-EIA485 ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00025 a s223:BidirectionalConnectionPoint,
+        s223:ConnectionPoint,
+        bob:RS485ConnectionPoint ;
+    rdfs:label "JCI CVM03050.sabus" ;
+    s223:cnx ex1:00022 ;
+    s223:hasMedium s223:Signal-EIA485 ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00026 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CVM03050.ui1" ;
+    s223:cnx ex1:00022 ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00027 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CVM03050.ui2" ;
+    s223:cnx ex1:00022 ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00028 a p223:UniversalInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CVM03050.ui3" ;
+    s223:cnx ex1:00022 ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00029 a p223:BinaryInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CVM03050.bi1" ;
+    s223:cnx ex1:00022 ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00030 a p223:BinaryInput,
+        s223:ConnectionPoint,
+        s223:InletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CVM03050.bi2" ;
+    s223:cnx ex1:00022 ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00031 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CVM03050.bo1" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00032 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CVM03050.bo2" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00033 a p223:BinaryOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:OnOffSignalConnectionPoint ;
+    rdfs:label "JCI CVM03050.bo3" ;
+    s223:hasMedium p223:Signal-OnOffSignal ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00034 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CVM03050.co1" ;
+    s223:isConnectionPointOf ex1:00022 .
+
+ex1:00035 a p223:UniversalOutput,
+        s223:ConnectionPoint,
+        s223:OutletConnectionPoint,
+        bob:UniversalConnectionPoint ;
+    rdfs:label "JCI CVM03050.co2" ;
+    s223:isConnectionPointOf ex1:00022 .
+

@@ -1,0 +1,759 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script>function neighbourhoodHighlight(params) {
+  // console.log("in nieghbourhoodhighlight");
+  allNodes = nodes.get({ returnType: "Object" });
+  // originalNodes = JSON.parse(JSON.stringify(allNodes));
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    highlightActive = true;
+    var i, j;
+    var selectedNode = params.nodes[0];
+    var degrees = 2;
+
+    // mark all nodes as hard to read.
+    for (let nodeId in allNodes) {
+      // nodeColors[nodeId] = allNodes[nodeId].color;
+      allNodes[nodeId].color = "rgba(200,200,200,0.5)";
+      if (allNodes[nodeId].hiddenLabel === undefined) {
+        allNodes[nodeId].hiddenLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+    var connectedNodes = network.getConnectedNodes(selectedNode);
+    var allConnectedNodes = [];
+
+    // get the second degree nodes
+    for (i = 1; i < degrees; i++) {
+      for (j = 0; j < connectedNodes.length; j++) {
+        allConnectedNodes = allConnectedNodes.concat(
+          network.getConnectedNodes(connectedNodes[j])
+        );
+      }
+    }
+
+    // all second degree nodes get a different color and their label back
+    for (i = 0; i < allConnectedNodes.length; i++) {
+      // allNodes[allConnectedNodes[i]].color = "pink";
+      allNodes[allConnectedNodes[i]].color = "rgba(150,150,150,0.75)";
+      if (allNodes[allConnectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[allConnectedNodes[i]].label =
+          allNodes[allConnectedNodes[i]].hiddenLabel;
+        allNodes[allConnectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // all first degree nodes get their own color and their label back
+    for (i = 0; i < connectedNodes.length; i++) {
+      // allNodes[connectedNodes[i]].color = undefined;
+      allNodes[connectedNodes[i]].color = nodeColors[connectedNodes[i]];
+      if (allNodes[connectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[connectedNodes[i]].label =
+          allNodes[connectedNodes[i]].hiddenLabel;
+        allNodes[connectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // the main node gets its own color and its label back.
+    // allNodes[selectedNode].color = undefined;
+    allNodes[selectedNode].color = nodeColors[selectedNode];
+    if (allNodes[selectedNode].hiddenLabel !== undefined) {
+      allNodes[selectedNode].label = allNodes[selectedNode].hiddenLabel;
+      allNodes[selectedNode].hiddenLabel = undefined;
+    }
+  } else if (highlightActive === true) {
+    // console.log("highlightActive was true");
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      // allNodes[nodeId].color = "purple";
+      allNodes[nodeId].color = nodeColors[nodeId];
+      // delete allNodes[nodeId].color;
+      if (allNodes[nodeId].hiddenLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].hiddenLabel;
+        allNodes[nodeId].hiddenLabel = undefined;
+      }
+    }
+    highlightActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    // console.log("Nothing was selected");
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        // allNodes[nodeId].color = {};
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function filterHighlight(params) {
+  allNodes = nodes.get({ returnType: "Object" });
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    filterActive = true;
+    let selectedNodes = params.nodes;
+
+    // hiding all nodes and saving the label
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = true;
+      if (allNodes[nodeId].savedLabel === undefined) {
+        allNodes[nodeId].savedLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+
+    for (let i=0; i < selectedNodes.length; i++) {
+      allNodes[selectedNodes[i]].hidden = false;
+      if (allNodes[selectedNodes[i]].savedLabel !== undefined) {
+        allNodes[selectedNodes[i]].label = allNodes[selectedNodes[i]].savedLabel;
+        allNodes[selectedNodes[i]].savedLabel = undefined;
+      }
+    }
+
+  } else if (filterActive === true) {
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = false;
+      if (allNodes[nodeId].savedLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].savedLabel;
+        allNodes[nodeId].savedLabel = undefined;
+      }
+    }
+    filterActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function selectNode(nodes) {
+  network.selectNodes(nodes);
+  neighbourhoodHighlight({ nodes: nodes });
+  return nodes;
+}
+
+function selectNodes(nodes) {
+  network.selectNodes(nodes);
+  filterHighlight({nodes: nodes});
+  return nodes;
+}
+
+function highlightFilter(filter) {
+  let selectedNodes = []
+  let selectedProp = filter['property']
+  if (filter['item'] === 'node') {
+    let allNodes = nodes.get({ returnType: "Object" });
+    for (let nodeId in allNodes) {
+      if (allNodes[nodeId][selectedProp] && filter['value'].includes((allNodes[nodeId][selectedProp]).toString())) {
+        selectedNodes.push(nodeId)
+      }
+    }
+  }
+  else if (filter['item'] === 'edge'){
+    let allEdges = edges.get({returnType: 'object'});
+    // check if the selected property exists for selected edge and select the nodes connected to the edge
+    for (let edge in allEdges) {
+      if (allEdges[edge][selectedProp] && filter['value'].includes((allEdges[edge][selectedProp]).toString())) {
+        selectedNodes.push(allEdges[edge]['from'])
+        selectedNodes.push(allEdges[edge]['to'])
+      }
+    }
+  }
+  selectNodes(selectedNodes)
+}</script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+            
+            
+            
+            
+            
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.0.0-rc.4/css/tom-select.min.css" integrity="sha512-43fHB3GLgZfz8QXl1RPQ8O66oIgv3po9cJ5erMt1c4QISq9dYb195T3vr5ImnJPXuVroKcGBPXBFKETW8jrPNQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.0.0-rc.4/js/tom-select.complete.js" integrity="sha512-jeF9CfnvzDiw9G9xiksVjxR2lib44Gnovvkv+3CgCG6NXCD4gqlA5nDAVW5WjpA+i+/zKsUWV5xNEbW1X/HH0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 600px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+             #config {
+                 float: left;
+                 width: 400px;
+                 height: 600px;
+             }
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+                <div id="select-menu" class="card-header">
+                    <div class="row no-gutters">
+                        <div class="col-10 pb-2">
+                            <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="selectNode([value]);"
+                            id="select-node"
+                            placeholder="Select node..."
+                            >
+                                <option selected>Select a Node by ID</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00003">urn:ex/test_create_equipment/00003</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00005">urn:ex/test_create_equipment/00005</option>
+                                
+                                    <option value="http://example/catalog/country#mexico">http://example/catalog/country#mexico</option>
+                                
+                                    <option value="Mexico">Mexico</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00031">urn:ex/test_create_equipment/00031</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00001">urn:ex/test_create_equipment/00001</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00014">urn:ex/test_create_equipment/00014</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00020">urn:ex/test_create_equipment/00020</option>
+                                
+                                    <option value="n2d58fa224a6141f58cbe9266d838e34cb1">n2d58fa224a6141f58cbe9266d838e34cb1</option>
+                                
+                                    <option value="53209">53209</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00004">urn:ex/test_create_equipment/00004</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00012">urn:ex/test_create_equipment/00012</option>
+                                
+                                    <option value="http://data.ashrae.org/standard223/1.0/data/test_create_equipment">http://data.ashrae.org/standard223/1.0/data/test_create_equipment</option>
+                                
+                                    <option value="http://data.ashrae.org/standard223/1.0/sample/test_create_equipment">http://data.ashrae.org/standard223/1.0/sample/test_create_equipment</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00010">urn:ex/test_create_equipment/00010</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00030">urn:ex/test_create_equipment/00030</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00017">urn:ex/test_create_equipment/00017</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00018">urn:ex/test_create_equipment/00018</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00028">urn:ex/test_create_equipment/00028</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00009">urn:ex/test_create_equipment/00009</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00015">urn:ex/test_create_equipment/00015</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00022">urn:ex/test_create_equipment/00022</option>
+                                
+                                    <option value="http://example/catalog/manufacturer/jci/brand#facility_explorer">http://example/catalog/manufacturer/jci/brand#facility_explorer</option>
+                                
+                                    <option value="https://www.johnsoncontrols.com/buildings/products/facility-explorer">https://www.johnsoncontrols.com/buildings/products/facility-explorer</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00025">urn:ex/test_create_equipment/00025</option>
+                                
+                                    <option value="http://example/catalog/country#india">http://example/catalog/country#india</option>
+                                
+                                    <option value="India">India</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00016">urn:ex/test_create_equipment/00016</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00011">urn:ex/test_create_equipment/00011</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00029">urn:ex/test_create_equipment/00029</option>
+                                
+                                    <option value="http://example/catalog/manufacturer#jci">http://example/catalog/manufacturer#jci</option>
+                                
+                                    <option value="https://www.johnsoncontrols.com/">https://www.johnsoncontrols.com/</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00034">urn:ex/test_create_equipment/00034</option>
+                                
+                                    <option value="1885-11-20">1885-11-20</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00024">urn:ex/test_create_equipment/00024</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00002">urn:ex/test_create_equipment/00002</option>
+                                
+                                    <option value="http://example/catalog/country#canada">http://example/catalog/country#canada</option>
+                                
+                                    <option value="Canada">Canada</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00013">urn:ex/test_create_equipment/00013</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00035">urn:ex/test_create_equipment/00035</option>
+                                
+                                    <option value="http://example/catalog/country#uk">http://example/catalog/country#uk</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00033">urn:ex/test_create_equipment/00033</option>
+                                
+                                    <option value="Johnson Controls">Johnson Controls</option>
+                                
+                                    <option value="United Kingdom">United Kingdom</option>
+                                
+                                    <option value="http://example/catalog/country#germany">http://example/catalog/country#germany</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00032">urn:ex/test_create_equipment/00032</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00021">urn:ex/test_create_equipment/00021</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00019">urn:ex/test_create_equipment/00019</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00008">urn:ex/test_create_equipment/00008</option>
+                                
+                                    <option value="Pioneering Tomorrow">Pioneering Tomorrow</option>
+                                
+                                    <option value="http://example/catalog/manufacturer/jci/brand#york">http://example/catalog/manufacturer/jci/brand#york</option>
+                                
+                                    <option value="Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.">Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00027">urn:ex/test_create_equipment/00027</option>
+                                
+                                    <option value="4-CVM03050-0">4-CVM03050-0</option>
+                                
+                                    <option value="Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.">Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00007">urn:ex/test_create_equipment/00007</option>
+                                
+                                    <option value="F4-CGM09090-0">F4-CGM09090-0</option>
+                                
+                                    <option value="5757 N Green Bay Ave">5757 N Green Bay Ave</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00026">urn:ex/test_create_equipment/00026</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00006">urn:ex/test_create_equipment/00006</option>
+                                
+                                    <option value="http://example/catalog/country#france">http://example/catalog/country#france</option>
+                                
+                                    <option value="France">France</option>
+                                
+                                    <option value="http://example/catalog/country#japan">http://example/catalog/country#japan</option>
+                                
+                                    <option value="https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0&sellerId=ControlsPropel">https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0&sellerId=ControlsPropel</option>
+                                
+                                    <option value="http://example/catalog/country#china">http://example/catalog/country#china</option>
+                                
+                                    <option value="http://example/catalog/country#usa">http://example/catalog/country#usa</option>
+                                
+                                    <option value="Facility Explorer">Facility Explorer</option>
+                                
+                                    <option value="Germany">Germany</option>
+                                
+                                    <option value="+1-414-524-1200">+1-414-524-1200</option>
+                                
+                                    <option value="F4-CVM03050-0">F4-CVM03050-0</option>
+                                
+                                    <option value="https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0&sellerId=ControlsPropel">https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0&sellerId=ControlsPropel</option>
+                                
+                                    <option value="Johnson Controls International plc">Johnson Controls International plc</option>
+                                
+                                    <option value="Milwaukee">Milwaukee</option>
+                                
+                                    <option value="York">York</option>
+                                
+                                    <option value="urn:ex/test_create_equipment/00023">urn:ex/test_create_equipment/00023</option>
+                                
+                                    <option value="n2d58fa224a6141f58cbe9266d838e34cb2">n2d58fa224a6141f58cbe9266d838e34cb2</option>
+                                
+                                    <option value="Official logo of Johnson Controls">Official logo of Johnson Controls</option>
+                                
+                                    <option value="The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.">The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.</option>
+                                
+                                    <option value="Japan">Japan</option>
+                                
+                                    <option value="http://data.ashrae.org/standard223/1.0/model/all">http://data.ashrae.org/standard223/1.0/model/all</option>
+                                
+                                    <option value="https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png">https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png</option>
+                                
+                                    <option value="https://www.johnsoncontrols.com/york">https://www.johnsoncontrols.com/york</option>
+                                
+                                    <option value="United States">United States</option>
+                                
+                                    <option value="WI">WI</option>
+                                
+                                    <option value="The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.">The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.</option>
+                                
+                                    <option value="info@johnsoncontrols.com">info@johnsoncontrols.com</option>
+                                
+                                    <option value="China">China</option>
+                                
+                                    <option value="Johnson Controls Logo">Johnson Controls Logo</option>
+                                
+                                    <option value="York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.">York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.</option>
+                                
+                                    <option value="bob:legend/System">bob:legend/System</option>
+                                
+                                    <option value="bob:legend/Equipment">bob:legend/Equipment</option>
+                                
+                                    <option value="bob:legend/Connection">bob:legend/Connection</option>
+                                
+                                    <option value="bob:legend/Junction">bob:legend/Junction</option>
+                                
+                                    <option value="bob:legend/InletConnectionPoint">bob:legend/InletConnectionPoint</option>
+                                
+                                    <option value="bob:legend/OutletConnectionPoint">bob:legend/OutletConnectionPoint</option>
+                                
+                                    <option value="bob:legend/Function">bob:legend/Function</option>
+                                
+                                    <option value="bob:legend/DomainSpace">bob:legend/DomainSpace</option>
+                                
+                                    <option value="bob:legend/Default">bob:legend/Default</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-2 pb-2">
+                            <button type="button" class="btn btn-primary btn-block" onclick="neighbourhoodHighlight({nodes: []});">Reset Selection</button>
+                        </div>
+                    </div>
+                </div>
+            
+            
+              <div id="filter-menu" class="card-header">
+                <div class="row no-gutters">
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'item')"
+                            id="select-item"
+                        >
+                        <option value="">Select a network item</option>
+                        <option value="edge">edge</option>
+                        <option value="node">node</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'property')"
+                            id="select-property"
+                        >
+                        <option value="">Select a property...</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            id="select-value"
+                        >
+                        <option value="">Select value(s)...</option>
+                    </select>
+                  </div>
+                  <div class="col-1 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="highlightFilter(filter);">Filter</button>
+                  </div>
+                  <div class="col-2 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="clearFilter(true)">Reset Selection</button>
+                  </div>
+                </div>
+              </div>
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+            <div id="config"></div>
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+                  new TomSelect("#select-node",{
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      }
+                  });
+              
+
+              
+                  // explicitly using onItemAdd and this function as we need to save multiple values
+                  let updateValueFilter = function() {
+                      return function () {
+                      filter['value'].push(arguments[0])
+                      }
+                  }
+
+                  let valueControl = new TomSelect("#select-value",{
+                      maxItems: null,
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: updateValueFilter()
+                  });
+
+                  let addValues = function() {
+                      return function () {
+                          // clear the current value options and add the selected attribute values
+                          // tom-select handles duplicates
+                          let selectedProperty = arguments[0];
+                          valueControl.clear();
+                          valueControl.clearOptions();
+                          filter['value'] = []
+                          if (filter['item'] === 'node') {
+                              for (let each in allNodes) {
+                                  valueControl.addOption({
+                                      id:allNodes[each][selectedProperty],
+                                      title:allNodes[each][selectedProperty]
+                                  })
+                              }
+                          }
+                          else if (filter['item'] === 'edge') {
+                              for (let each in allEdges) {
+                                  valueControl.addOption({
+                                      id:allEdges[each][selectedProperty],
+                                      title:allEdges[each][selectedProperty]
+                                  })
+                              }
+                          }
+                      }
+                  };
+
+                  let propControl = new TomSelect("#select-property",{
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addValues()
+                  });
+
+                  let addProperties = function() {
+                      return function () {
+                          // loops through the selected network item and adds the attributes to dropdown
+                          // tom-select handles duplicates
+                          clearFilter(false)
+                          if (arguments[0] === 'edge') {
+                              for (let each in allEdges) {
+                                  if (allEdges.hasOwnProperty(each)) {
+                                      for (let eachProp in allEdges[each]) {
+                                          if (allEdges[each].hasOwnProperty(eachProp)) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                          else if (arguments[0] === 'node') {
+                              for (let each in allNodes) {
+                                  if (allNodes.hasOwnProperty(each)) {
+                                      for (let eachProp in allNodes[each]) {
+                                          if (allNodes[each].hasOwnProperty(eachProp)
+                                              && (eachProp !== 'hidden' && eachProp !== 'savedLabel'
+                                                  && eachProp !== 'hiddenLabel')) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                      }
+                  };
+
+                  let itemControl = new TomSelect("#select-item",{
+                      create: false,
+                      sortField:{
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addProperties()
+                  });
+
+                  function clearFilter(reset) {
+                      // utility function to clear all the selected filter options
+                      // if reset is set to true, the existing filter will be removed
+                      // else, only the dropdown options are cleared
+                      propControl.clear();
+                      propControl.clearOptions();
+                      valueControl.clear();
+                      valueControl.clearOptions();
+                      filter = {
+                          item : '',
+                          property : '',
+                          value : []
+                      }
+                      if (reset) {
+                          itemControl.clear();
+                          filterHighlight({nodes: []})
+                      }
+                  }
+
+                  function updateFilter(value, key) {
+                      // key could be 'item' or 'property' and value is as selected in dropdown
+                      filter[key] = value
+                  }
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00003", "label": "JCI CGM09090.fcbus", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.fcbus\n=======\nURI : urn:ex/test_create_equipment/00003\nNamespaces : bob, s223\nTypes: s223:BidirectionalConnectionPoint, s223:ConnectionPoint, bob:RS485ConnectionPoint\n=======\n  - medium : s223:Signal-EIA485"}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00005", "label": "JCI CGM09090.ui1", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui1\n=======\nURI : urn:ex/test_create_equipment/00005\nNamespaces : bob, http://data.ashrae.org/proposal-to-standard223#UniversalInput, s223, p223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#mexico", "label": "http://example/catalog/country#mexico", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#mexico\nNamespaces : Mexico, schema\nTypes: schema:Place, schema:AdministrativeArea, schema:Country, Mexico, schema:Thing\n======="}, {"borderWidth": null, "group": 0, "id": "Mexico", "label": "Mexico", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Mexico\nNamespaces : Mexico\nTypes: Mexico\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00031", "label": "JCI CVM03050.bo1", "shape": "triangleDown", "size": 15, "title": "Label : JCI CVM03050.bo1\n=======\nURI : urn:ex/test_create_equipment/00031\nNamespaces : p223, bob, s223, http://data.ashrae.org/standard223#ConnectionPoint\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 1, "id": "urn:ex/test_create_equipment/00001", "label": "JCI CGM09090", "shape": "square", "size": 20, "title": "Label : JCI CGM09090\n=======\nURI : urn:ex/test_create_equipment/00001\nNamespaces : s223, ex, schema\nTypes: ex:EquipmentFromTemplate, ex:ProductFromTemplate, s223:Connectable, s223:Equipment, schema:Thing, schema:Product\n=======\n\nComment : The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.\n=======\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00014", "label": "JCI CGM09090.bo2", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.bo2\n=======\nURI : urn:ex/test_create_equipment/00014\nNamespaces : p223, bob, s223\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00020", "label": "JCI CGM09090.ao1", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.ao1\n=======\nURI : urn:ex/test_create_equipment/00020\nNamespaces : p223, bob, s223\nTypes: bob:ModulationSignalConnectionPoint, p223:AnalogOutput, s223:ConnectionPoint, s223:OutletConnectionPoint\n=======\n  - medium : s223:Signal-Modulated"}, {"borderWidth": null, "group": 0, "id": "n2d58fa224a6141f58cbe9266d838e34cb1", "label": "n2d58fa224a6141f58cbe9266d838e34cb1", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : n2d58fa224a6141f58cbe9266d838e34cb1\nNamespaces : schema, 53209\nTypes: schema:ContactPoint, schema:StructuredValue, schema:PostalAddress, 53209, schema:Intangible, schema:Thing\n======="}, {"borderWidth": null, "group": 0, "id": "53209", "label": "53209", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : 53209\nNamespaces : 53209\nTypes: 53209\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00004", "label": "JCI CGM09090.sabus", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.sabus\n=======\nURI : urn:ex/test_create_equipment/00004\nNamespaces : http://data.ashrae.org/standard223/si-builder#RS485ConnectionPoint, bob, s223\nTypes: s223:BidirectionalConnectionPoint, s223:ConnectionPoint, bob:RS485ConnectionPoint\n=======\n  - medium : s223:Signal-EIA485"}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00012", "label": "JCI CGM09090.bi2", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.bi2\n=======\nURI : urn:ex/test_create_equipment/00012\nNamespaces : p223, bob, s223\nTypes: s223:InletConnectionPoint, bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, p223:BinaryInput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 0, "id": "http://data.ashrae.org/standard223/1.0/data/test_create_equipment", "label": "test_create_equipment", "shape": "dot", "size": 15, "title": "Label : test_create_equipment\n=======\nURI : http://data.ashrae.org/standard223/1.0/data/test_create_equipment\nNamespaces : owl, http://data.ashrae.org/standard223/1.0/sample/test_create_equipment\nTypes: owl:Ontology, http://data.ashrae.org/standard223/1.0/sample/test_create_equipment\n======="}, {"borderWidth": null, "group": 0, "id": "http://data.ashrae.org/standard223/1.0/sample/test_create_equipment", "label": "http://data.ashrae.org/standard223/1.0/sample/test_create_equipment", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://data.ashrae.org/standard223/1.0/sample/test_create_equipment\nNamespaces : http://data.ashrae.org/standard223/1.0/sample/test_create_equipment\nTypes: http://data.ashrae.org/standard223/1.0/sample/test_create_equipment\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00010", "label": "JCI CGM09090.ui6", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui6\n=======\nURI : urn:ex/test_create_equipment/00010\nNamespaces : bob, p223, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00030", "label": "JCI CVM03050.bi2", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.bi2\n=======\nURI : urn:ex/test_create_equipment/00030\nNamespaces : bob, s223, p223\nTypes: s223:InletConnectionPoint, bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, p223:BinaryInput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00017", "label": "JCI CGM09090.co2", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.co2\n=======\nURI : urn:ex/test_create_equipment/00017\nNamespaces : bob, s223, p223\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00018", "label": "JCI CGM09090.co3", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.co3\n=======\nURI : urn:ex/test_create_equipment/00018\nNamespaces : p223, bob, s223, http://data.ashrae.org/standard223#ConnectionPoint\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00028", "label": "JCI CVM03050.ui3", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.ui3\n=======\nURI : urn:ex/test_create_equipment/00028\nNamespaces : bob, http://data.ashrae.org/proposal-to-standard223#UniversalInput, s223, p223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00009", "label": "JCI CGM09090.ui5", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui5\n=======\nURI : urn:ex/test_create_equipment/00009\nNamespaces : p223, bob, s223, http://data.ashrae.org/standard223#ConnectionPoint\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00015", "label": "JCI CGM09090.bo3", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.bo3\n=======\nURI : urn:ex/test_create_equipment/00015\nNamespaces : bob, s223, p223\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 1, "id": "urn:ex/test_create_equipment/00022", "label": "JCI CVM03050", "shape": "square", "size": 20, "title": "Label : JCI CVM03050\n=======\nURI : urn:ex/test_create_equipment/00022\nNamespaces : s223, ex, schema\nTypes: ex:EquipmentFromTemplate, ex:ProductFromTemplate, s223:Connectable, s223:Equipment, ex:catalog/manufacturer/jci/brand#facility_explorer, schema:Thing, schema:Product\n=======\n\nComment : The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.\n=======\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "label": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/manufacturer/jci/brand#facility_explorer\nNamespaces : ex, schema\nTypes: ex:catalog/manufacturer/jci/brand#facility_explorer, schema:Brand, schema:Thing, schema:Intangible\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.johnsoncontrols.com/buildings/products/facility-explorer", "label": "https://www.johnsoncontrols.com/buildings/products/facility-explorer", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.johnsoncontrols.com/buildings/products/facility-explorer\nNamespaces : https://www.johnsoncontrols.com/buildings/products/facility-explorer\nTypes: https://www.johnsoncontrols.com/buildings/products/facility-explorer\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00025", "label": "JCI CVM03050.sabus", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.sabus\n=======\nURI : urn:ex/test_create_equipment/00025\nNamespaces : http://data.ashrae.org/standard223#BidirectionalConnectionPoint, bob, s223\nTypes: s223:BidirectionalConnectionPoint, s223:ConnectionPoint, bob:RS485ConnectionPoint\n=======\n  - medium : s223:Signal-EIA485"}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#india", "label": "http://example/catalog/country#india", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#india\nNamespaces : schema, India\nTypes: schema:Place, schema:AdministrativeArea, schema:Country, India, schema:Thing\n======="}, {"borderWidth": null, "group": 0, "id": "India", "label": "India", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : India\nNamespaces : India\nTypes: India\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00016", "label": "JCI CGM09090.co1", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.co1\n=======\nURI : urn:ex/test_create_equipment/00016\nNamespaces : bob, p223, s223\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00011", "label": "JCI CGM09090.bi1", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.bi1\n=======\nURI : urn:ex/test_create_equipment/00011\nNamespaces : bob, p223, s223, http://data.ashrae.org/proposal-to-standard223#BinaryInput\nTypes: p223:BinaryInput, bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:InletConnectionPoint\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00029", "label": "JCI CVM03050.bi1", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.bi1\n=======\nURI : urn:ex/test_create_equipment/00029\nNamespaces : p223, bob, s223\nTypes: s223:InletConnectionPoint, bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, p223:BinaryInput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/manufacturer#jci", "label": "http://example/catalog/manufacturer#jci", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/manufacturer#jci\nNamespaces : https://www.johnsoncontrols.com/, schema\nTypes: schema:Organization, schema:Thing, https://www.johnsoncontrols.com/\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.johnsoncontrols.com/", "label": "https://www.johnsoncontrols.com/", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.johnsoncontrols.com/\nNamespaces : https://www.johnsoncontrols.com/\nTypes: https://www.johnsoncontrols.com/\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00034", "label": "JCI CVM03050.co1", "shape": "triangleDown", "size": 15, "title": "Label : JCI CVM03050.co1\n=======\nURI : urn:ex/test_create_equipment/00034\nNamespaces : bob, p223, s223\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "1885-11-20", "label": "1885-11-20", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : 1885-11-20\nNamespaces : 1885-11-20\nTypes: 1885-11-20\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00024", "label": "JCI CVM03050.fcbus", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.fcbus\n=======\nURI : urn:ex/test_create_equipment/00024\nNamespaces : bob, s223\nTypes: s223:BidirectionalConnectionPoint, s223:ConnectionPoint, bob:RS485ConnectionPoint\n=======\n  - medium : s223:Signal-EIA485"}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00002", "label": "JCI CGM09090.electricalInlet", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.electricalInlet\n=======\nURI : urn:ex/test_create_equipment/00002\nNamespaces : bob, s223\nTypes: s223:InletConnectionPoint, bob:ElectricalConnectionPoint, s223:ConnectionPoint, bob:Electricity_24VLN_1Ph_60HzConnectionPoint\n=======\n  - medium : s223:AC-24VLN-1Ph-60Hz"}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#canada", "label": "http://example/catalog/country#canada", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#canada\nNamespaces : Canada, schema\nTypes: schema:Place, Canada, schema:AdministrativeArea, schema:Country, schema:Thing\n======="}, {"borderWidth": null, "group": 0, "id": "Canada", "label": "Canada", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Canada\nNamespaces : Canada\nTypes: Canada\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00013", "label": "JCI CGM09090.bo1", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.bo1\n=======\nURI : urn:ex/test_create_equipment/00013\nNamespaces : p223, bob, s223\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00035", "label": "JCI CVM03050.co2", "shape": "triangleDown", "size": 15, "title": "Label : JCI CVM03050.co2\n=======\nURI : urn:ex/test_create_equipment/00035\nNamespaces : bob, p223, s223\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#uk", "label": "http://example/catalog/country#uk", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#uk\nNamespaces : http://schema.org/AdministrativeArea, schema\nTypes: schema:Place, schema:Thing, schema:AdministrativeArea, schema:Country\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00033", "label": "JCI CVM03050.bo3", "shape": "triangleDown", "size": 15, "title": "Label : JCI CVM03050.bo3\n=======\nURI : urn:ex/test_create_equipment/00033\nNamespaces : bob, p223, s223\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 0, "id": "Johnson Controls", "label": "Johnson Controls", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Johnson Controls\nNamespaces : Johnson Controls\nTypes: Johnson Controls\n======="}, {"borderWidth": null, "group": 0, "id": "United Kingdom", "label": "United Kingdom", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : United Kingdom\nNamespaces : United Kingdom\nTypes: United Kingdom\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#germany", "label": "http://example/catalog/country#germany", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#germany\nNamespaces : http://schema.org/Place, schema\nTypes: schema:Place, schema:Thing, schema:AdministrativeArea, schema:Country\n======="}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00032", "label": "JCI CVM03050.bo2", "shape": "triangleDown", "size": 15, "title": "Label : JCI CVM03050.bo2\n=======\nURI : urn:ex/test_create_equipment/00032\nNamespaces : bob, s223, p223\nTypes: bob:OnOffSignalConnectionPoint, s223:ConnectionPoint, s223:OutletConnectionPoint, p223:BinaryOutput\n=======\n  - medium : p223:Signal-OnOffSignal"}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00021", "label": "JCI CGM09090.ao2", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.ao2\n=======\nURI : urn:ex/test_create_equipment/00021\nNamespaces : bob, p223, s223\nTypes: bob:ModulationSignalConnectionPoint, p223:AnalogOutput, s223:ConnectionPoint, s223:OutletConnectionPoint\n=======\n  - medium : s223:Signal-Modulated"}, {"borderWidth": null, "group": 4, "id": "urn:ex/test_create_equipment/00019", "label": "JCI CGM09090.co4", "shape": "triangleDown", "size": 15, "title": "Label : JCI CGM09090.co4\n=======\nURI : urn:ex/test_create_equipment/00019\nNamespaces : bob, p223, s223\nTypes: s223:ConnectionPoint, p223:UniversalOutput, bob:UniversalConnectionPoint, s223:OutletConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00008", "label": "JCI CGM09090.ui4", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui4\n=======\nURI : urn:ex/test_create_equipment/00008\nNamespaces : bob, p223, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "Pioneering Tomorrow", "label": "Pioneering Tomorrow", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Pioneering Tomorrow\nNamespaces : Pioneering Tomorrow\nTypes: Pioneering Tomorrow\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/manufacturer/jci/brand#york", "label": "http://example/catalog/manufacturer/jci/brand#york", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/manufacturer/jci/brand#york\nNamespaces : http://schema.org/Intangible, schema\nTypes: schema:Brand, schema:Thing, schema:Intangible\n======="}, {"borderWidth": null, "group": 0, "id": "Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.", "label": "Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.\nNamespaces : Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.\nTypes: Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00027", "label": "JCI CVM03050.ui2", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.ui2\n=======\nURI : urn:ex/test_create_equipment/00027\nNamespaces : bob, p223, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "4-CVM03050-0", "label": "4-CVM03050-0", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : 4-CVM03050-0\nNamespaces : 4-CVM03050-0\nTypes: 4-CVM03050-0\n======="}, {"borderWidth": null, "group": 0, "id": "Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.", "label": "Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.\nNamespaces : Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.\nTypes: Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00007", "label": "JCI CGM09090.ui3", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui3\n=======\nURI : urn:ex/test_create_equipment/00007\nNamespaces : bob, p223, http://data.ashrae.org/standard223#InletConnectionPoint, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "F4-CGM09090-0", "label": "F4-CGM09090-0", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : F4-CGM09090-0\nNamespaces : F4-CGM09090-0\nTypes: F4-CGM09090-0\n======="}, {"borderWidth": null, "group": 0, "id": "5757 N Green Bay Ave", "label": "5757 N Green Bay Ave", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : 5757 N Green Bay Ave\nNamespaces : 5757 N Green Bay Ave\nTypes: 5757 N Green Bay Ave\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00026", "label": "JCI CVM03050.ui1", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.ui1\n=======\nURI : urn:ex/test_create_equipment/00026\nNamespaces : bob, p223, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00006", "label": "JCI CGM09090.ui2", "shape": "triangle", "size": 15, "title": "Label : JCI CGM09090.ui2\n=======\nURI : urn:ex/test_create_equipment/00006\nNamespaces : bob, p223, s223\nTypes: s223:InletConnectionPoint, p223:UniversalInput, s223:ConnectionPoint, bob:UniversalConnectionPoint\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#france", "label": "http://example/catalog/country#france", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#france\nNamespaces : France, schema\nTypes: schema:Place, France, schema:AdministrativeArea, schema:Country, schema:Thing\n======="}, {"borderWidth": null, "group": 0, "id": "France", "label": "France", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : France\nNamespaces : France\nTypes: France\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#japan", "label": "http://example/catalog/country#japan", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#japan\nNamespaces : http://schema.org/Place, schema\nTypes: schema:Place, schema:Thing, schema:AdministrativeArea, schema:Country\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel", "label": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel\nNamespaces : https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel\nTypes: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#china", "label": "http://example/catalog/country#china", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#china\nNamespaces : http://schema.org/Place, schema\nTypes: schema:Place, schema:Thing, schema:AdministrativeArea, schema:Country\n======="}, {"borderWidth": null, "group": 0, "id": "http://example/catalog/country#usa", "label": "http://example/catalog/country#usa", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://example/catalog/country#usa\nNamespaces : http://schema.org/Place, schema\nTypes: schema:Place, schema:Thing, schema:AdministrativeArea, schema:Country\n======="}, {"borderWidth": null, "group": 0, "id": "Facility Explorer", "label": "Facility Explorer", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Facility Explorer\nNamespaces : Facility Explorer\nTypes: Facility Explorer\n======="}, {"borderWidth": null, "group": 0, "id": "Germany", "label": "Germany", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Germany\nNamespaces : Germany\nTypes: Germany\n======="}, {"borderWidth": null, "group": 0, "id": "+1-414-524-1200", "label": "+1-414-524-1200", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : +1-414-524-1200\nNamespaces : +1-414-524-1200\nTypes: +1-414-524-1200\n======="}, {"borderWidth": null, "group": 0, "id": "F4-CVM03050-0", "label": "F4-CVM03050-0", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : F4-CVM03050-0\nNamespaces : F4-CVM03050-0\nTypes: F4-CVM03050-0\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel", "label": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel\nNamespaces : https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel\nTypes: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel\n======="}, {"borderWidth": null, "group": 0, "id": "Johnson Controls International plc", "label": "Johnson Controls International plc", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Johnson Controls International plc\nNamespaces : Johnson Controls International plc\nTypes: Johnson Controls International plc\n======="}, {"borderWidth": null, "group": 0, "id": "Milwaukee", "label": "Milwaukee", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Milwaukee\nNamespaces : Milwaukee\nTypes: Milwaukee\n======="}, {"borderWidth": null, "group": 0, "id": "York", "label": "York", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : York\nNamespaces : York\nTypes: York\n======="}, {"borderWidth": null, "group": 3, "id": "urn:ex/test_create_equipment/00023", "label": "JCI CVM03050.electricalInlet", "shape": "triangle", "size": 15, "title": "Label : JCI CVM03050.electricalInlet\n=======\nURI : urn:ex/test_create_equipment/00023\nNamespaces : bob, http://data.ashrae.org/standard223/si-builder#ElectricalConnectionPoint, s223\nTypes: s223:ConnectionPoint, s223:InletConnectionPoint, bob:Electricity_24VLN_1Ph_60HzConnectionPoint, bob:ElectricalConnectionPoint\n=======\n  - medium : s223:AC-24VLN-1Ph-60Hz"}, {"borderWidth": null, "group": 0, "id": "n2d58fa224a6141f58cbe9266d838e34cb2", "label": "n2d58fa224a6141f58cbe9266d838e34cb2", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : n2d58fa224a6141f58cbe9266d838e34cb2\nNamespaces : http://schema.org/Thing, schema\nTypes: schema:Thing, schema:ImageObject\n======="}, {"borderWidth": null, "group": 0, "id": "Official logo of Johnson Controls", "label": "Official logo of Johnson Controls", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Official logo of Johnson Controls\nNamespaces : Official logo of Johnson Controls\nTypes: Official logo of Johnson Controls\n======="}, {"borderWidth": null, "group": 0, "id": "The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.", "label": "The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.\nNamespaces : The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.\nTypes: The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.\n======="}, {"borderWidth": null, "group": 0, "id": "Japan", "label": "Japan", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Japan\nNamespaces : Japan\nTypes: Japan\n======="}, {"borderWidth": null, "group": 0, "id": "http://data.ashrae.org/standard223/1.0/model/all", "label": "http://data.ashrae.org/standard223/1.0/model/all", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : http://data.ashrae.org/standard223/1.0/model/all\nNamespaces : http://data.ashrae.org/standard223/1.0/model/all\nTypes: http://data.ashrae.org/standard223/1.0/model/all\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png", "label": "https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png\nNamespaces : https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png\nTypes: https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png\n======="}, {"borderWidth": null, "group": 0, "id": "https://www.johnsoncontrols.com/york", "label": "https://www.johnsoncontrols.com/york", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : https://www.johnsoncontrols.com/york\nNamespaces : https://www.johnsoncontrols.com/york\nTypes: https://www.johnsoncontrols.com/york\n======="}, {"borderWidth": null, "group": 0, "id": "United States", "label": "United States", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : United States\nNamespaces : United States\nTypes: United States\n======="}, {"borderWidth": null, "group": 0, "id": "WI", "label": "WI", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : WI\nNamespaces : WI\nTypes: WI\n======="}, {"borderWidth": null, "group": 0, "id": "The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.", "label": "The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.\nNamespaces : The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.\nTypes: The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.\n======="}, {"borderWidth": null, "group": 0, "id": "info@johnsoncontrols.com", "label": "info@johnsoncontrols.com", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : info@johnsoncontrols.com\nNamespaces : info@johnsoncontrols.com\nTypes: info@johnsoncontrols.com\n======="}, {"borderWidth": null, "group": 0, "id": "China", "label": "China", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : China\nNamespaces : China\nTypes: China\n======="}, {"borderWidth": null, "group": 0, "id": "Johnson Controls Logo", "label": "Johnson Controls Logo", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : Johnson Controls Logo\nNamespaces : Johnson Controls Logo\nTypes: Johnson Controls Logo\n======="}, {"borderWidth": null, "group": 0, "id": "York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.", "label": "York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.", "shape": "dot", "size": 15, "title": "Label : None\n=======\nURI : York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.\nNamespaces : York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.\nTypes: York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.\n======="}, {"borderWidth": null, "font": {"size": 20}, "group": 1, "id": "bob:legend/System", "label": "Legend / System", "physics": false, "shape": "box", "size": 40, "widthConstraint": 500, "x": 2000, "y": "-900px"}, {"borderWidth": null, "font": {"size": 20}, "group": 1, "id": "bob:legend/Equipment", "label": "Legend / Equipment", "physics": false, "shape": "square", "size": 20, "widthConstraint": 500, "x": 2000, "y": "-900px"}, {"borderWidth": null, "font": {"size": 20}, "group": 2, "id": "bob:legend/Connection", "label": "Legend / Connection", "physics": false, "shape": "diamond", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-800px"}, {"borderWidth": null, "font": {"size": 20}, "group": 2, "id": "bob:legend/Junction", "label": "Legend / Junction", "physics": false, "shape": "diamond", "size": 25, "widthConstraint": 500, "x": 2000, "y": "-800px"}, {"borderWidth": null, "font": {"size": 20}, "group": 3, "id": "bob:legend/InletConnectionPoint", "label": "Legend / InletConnectionPoint", "physics": false, "shape": "triangle", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-700px"}, {"borderWidth": null, "font": {"size": 20}, "group": 4, "id": "bob:legend/OutletConnectionPoint", "label": "Legend / OutletConnectionPoint", "physics": false, "shape": "triangleDown", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-600px"}, {"borderWidth": null, "font": {"size": 20}, "group": 4, "id": "bob:legend/Function", "label": "Legend / Function|Producer", "physics": false, "shape": "star", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-600px"}, {"borderWidth": 2, "font": {"size": 20}, "group": 4, "id": "bob:legend/DomainSpace", "label": "Legend / DomainSpace", "physics": false, "shape": "box", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-600px"}, {"borderWidth": null, "font": {"size": 20}, "group": 0, "id": "bob:legend/Default", "label": "Legend / Default", "physics": false, "shape": "dot", "size": 15, "widthConstraint": 500, "x": 2000, "y": "-1000px"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "dashes": true, "from": "http://example/catalog/country#mexico", "title": "schema:name", "to": "Mexico", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00014", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb1", "title": "schema:postalCode", "to": "53209", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00012", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://data.ashrae.org/standard223/1.0/data/test_create_equipment", "title": "rdfs:isDefinedBy", "to": "http://data.ashrae.org/standard223/1.0/sample/test_create_equipment", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00010", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00015", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:brand", "to": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "title": "schema:url", "to": "https://www.johnsoncontrols.com/buildings/products/facility-explorer", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#india", "title": "schema:name", "to": "India", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00029", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:url", "to": "https://www.johnsoncontrols.com/", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00034", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:foundingDate", "to": "1885-11-20", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00024", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00004", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00002", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#canada", "title": "schema:name", "to": "Canada", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00018", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00033", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:name", "to": "Johnson Controls", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#uk", "title": "schema:name", "to": "United Kingdom", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00011", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00032", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00030", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00021", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00003", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00025", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00019", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00008", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:slogan", "to": "Pioneering Tomorrow", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00028", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "title": "schema:description", "to": "Facility Explorer is a building management system that provides control and monitoring of HVAC, lighting, and other building systems.", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00024", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:brand", "to": "http://example/catalog/manufacturer/jci/brand#york", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00014", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:model", "to": "4-CVM03050-0", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00004", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:description", "to": "Johnson Controls International is an American Irish-domiciled multinational conglomerate. It provides building products, technologies, and integrated solutions.", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00015", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00020", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00007", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:sku", "to": "F4-CGM09090-0", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00027", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb1", "title": "schema:streetAddress", "to": "5757 N Green Bay Ave", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00026", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#france", "title": "schema:name", "to": "France", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:url", "to": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0\u0026sellerId=ControlsPropel", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00004", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:model", "to": "F4-CGM09090-0", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00016", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00017", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "title": "schema:name", "to": "Facility Explorer", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00032", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:name", "to": "F4-CGM09090-0", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#germany", "title": "schema:name", "to": "Germany", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:telephone", "to": "+1-414-524-1200", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:sku", "to": "F4-CVM03050-0", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:url", "to": "https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0\u0026sellerId=ControlsPropel", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:legalName", "to": "Johnson Controls International plc", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00013", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00035", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb1", "title": "schema:addressLocality", "to": "Milwaukee", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00025", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#york", "title": "schema:name", "to": "York", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00031", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb2", "title": "schema:description", "to": "Official logo of Johnson Controls", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:description", "to": "The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers.", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00029", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00034", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#japan", "title": "schema:name", "to": "Japan", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://data.ashrae.org/standard223/1.0/data/test_create_equipment", "title": "owl:imports", "to": "http://data.ashrae.org/standard223/1.0/model/all", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00018", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00002", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00033", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00027", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00026", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb2", "title": "schema:contentUrl", "to": "https://www.johnsoncontrols.com/-/media/jci/images/header/jci-logo.png", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00008", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:name", "to": "F4-CGM09090-0", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00005", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00003", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#york", "title": "schema:url", "to": "https://www.johnsoncontrols.com/york", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:brand", "to": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00020", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:logo", "to": "n2d58fa224a6141f58cbe9266d838e34cb2", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00007", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00030", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00005", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00025", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00019", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00023", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00022", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#usa", "title": "schema:name", "to": "United States", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00022", "title": "schema:manufacturer", "to": "http://example/catalog/manufacturer#jci", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00024", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00006", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb1", "title": "schema:addressRegion", "to": "WI", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00006", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:description", "to": "The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet\u00ae network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls\u00ae controllers. Models with and without integral display are available.", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00028", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:email", "to": "info@johnsoncontrols.com", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00023", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00003", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00013", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/country#china", "title": "schema:name", "to": "China", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00016", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00009", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00035", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:manufacturer", "to": "http://example/catalog/manufacturer#jci", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00012", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00017", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00011", "width": 1}, {"arrows": "to", "dashes": true, "from": "n2d58fa224a6141f58cbe9266d838e34cb2", "title": "schema:name", "to": "Johnson Controls Logo", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00022", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00031", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00010", "width": 1}, {"arrows": "to", "dashes": true, "from": "urn:ex/test_create_equipment/00001", "title": "schema:brand", "to": "http://example/catalog/manufacturer/jci/brand#facility_explorer", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer/jci/brand#york", "title": "schema:description", "to": "York is a brand of Johnson Controls that specializes in heating, ventilation, and air conditioning (HVAC) systems.", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00001", "title": "s223:hasConnectionPoint", "to": "urn:ex/test_create_equipment/00021", "width": 1}, {"arrows": "to", "dashes": false, "from": "urn:ex/test_create_equipment/00009", "title": "s223:cnx", "to": "urn:ex/test_create_equipment/00001", "width": 1}, {"arrows": "to", "dashes": true, "from": "http://example/catalog/manufacturer#jci", "title": "schema:address", "to": "n2d58fa224a6141f58cbe9266d838e34cb1", "width": 1}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": true,
+        "filter": true
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+                  // if this network requires displaying the configure window,
+                  // put it in its div
+                  options.configure["container"] = document.getElementById("config");
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+                    network.on("selectNode", neighbourhoodHighlight);
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

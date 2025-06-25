@@ -1,0 +1,33 @@
+name: F4CGM090900
+template_type: equipment
+params:
+  comment: The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.
+schemaorg: 
+    name: F4-CGM09090-0     
+    url: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0&sellerId=ControlsPropel
+    description: The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.
+    sku: F4-CGM09090-0
+    manufacturer: http://example/catalog/manufacturer#jci
+    model: F4-CGM09090-0
+    brand: http://example/catalog/manufacturer/jci/brand#facility_explorer
+cp:
+    electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+    fcbus: RS485BidirectionalConnectionPoint
+    sabus: RS485BidirectionalConnectionPoint
+    ui1: UniversalInletConnectionPoint
+    ui2: UniversalInletConnectionPoint
+    ui3: UniversalInletConnectionPoint
+    ui4: UniversalInletConnectionPoint
+    ui5: UniversalInletConnectionPoint
+    ui6: UniversalInletConnectionPoint
+    bi1: OnOffSignalInletConnectionPoint
+    bi2: OnOffSignalInletConnectionPoint
+    bo1: OnOffSignalOutletConnectionPoint
+    bo2: OnOffSignalOutletConnectionPoint
+    bo3: OnOffSignalOutletConnectionPoint
+    co1: UniversalOutletConnectionPoint
+    co2: UniversalOutletConnectionPoint
+    co3: UniversalOutletConnectionPoint
+    co4: UniversalOutletConnectionPoint
+    ao1: ModulationSignalOutletConnectionPoint
+    ao2: ModulationSignalOutletConnectionPoint

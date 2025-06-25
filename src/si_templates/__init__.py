@@ -5,6 +5,9 @@ from pathlib import Path
 
 import yaml
 
+from .catalog import jci
+from .country import canada, china, france, germany, india, japan, mexico, uk, usa
+
 
 def _find_template_paths(
     directory: Traversable, filename_stem: str
@@ -14,7 +17,7 @@ def _find_template_paths(
     """
     found = []
     for item in directory.iterdir():
-        if item.is_file() and filename_stem in Path(item.name).stem:
+        if item.is_file() and filename_stem.lower() in Path(item.name.lower()).stem:
             found.append(item)
         elif item.is_dir():
             # Extend the list with results from the recursive call
@@ -28,7 +31,7 @@ def get_template(template_identifier: str) -> dict | None:
     ...
     """
     try:
-        templates_dir = resources.files("si_templates").joinpath("templates")
+        templates_dir = resources.files("si_templates").joinpath("catalog")
         template_path = None
 
         if "." in template_identifier:

@@ -15,4 +15,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 # Use a recursive glob (**) to include YAML files in subdirectories.
-si_templates = ["templates/**/*.yaml"]
+si_templates = ["catalog/**/*.yaml", "catalog/**/*.yml"]
