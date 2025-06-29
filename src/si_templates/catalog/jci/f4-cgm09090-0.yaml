@@ -1,8 +1,11 @@
 name: F4CGM090900
-template_type: equipment
+template_class: 
+  - scratch|Product
+  - Controller
 params:
   comment: The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.
-schemaorg: 
+params_SchemaOrg:
+    package: scratch.schemaorg
     name: F4-CGM09090-0     
     url: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CGM09090-0&sellerId=ControlsPropel
     description: The Facility Explorer General Purpose Application Controllers (CGM) are a modern family of equipment controllers which integrate in the Facility Explorer system. The CGM controllers are versatile equipment controllers designed to monitor, control, and integrate a wide variety of HVAC and other building equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is being used. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers. Models with and without integral display are available.

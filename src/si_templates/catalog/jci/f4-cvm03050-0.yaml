@@ -1,8 +1,11 @@
 name: F4CVM03050
-template_type: equipment
+template_class: 
+  - scratch|Product
+  - Controller
 params:
   comment: The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.
-schemaorg: 
+params_SchemaOrg:
+    package: scratch
     name: F4-CGM09090-0     
     url: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0&sellerId=ControlsPropel
     description: The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.

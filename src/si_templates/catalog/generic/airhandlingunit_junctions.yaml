@@ -1,4 +1,5 @@
 name: ahu_template
+template_class: System
 params: 
     label: AHU
     comment: AHU delivering air to 2 VAV boxes
@@ -47,6 +48,7 @@ equipment:
         comment: Return Air Fan
         electricalInlet: Electricity_600VLL_3Ph_60HzInletConnectionPoint
         hasRole: Role.Return
+
     RF_VFD:
         class: VFD
         comment: Return Air Fan VFD
@@ -58,7 +60,7 @@ equipment:
         electricalInlet: Electricity_600VLL_3Ph_60HzInletConnectionPoint
         hasRole: Role.Supply
     SF_Starter:
-        class: MotorStarter
+        class: scratch|MotorStarter
         electricalInlet: Electricity_600VLL_3Ph_60HzInletConnectionPoint
         electricalOutlet: Electricity_600VLL_3Ph_60HzOutletConnectionPoint
         comment: Supply Air Fan Starter
