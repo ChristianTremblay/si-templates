@@ -1,0 +1,24 @@
+name: 750JLPRS-.1
+template_class: 
+  - scratch|Product
+  - Equipment
+params:
+  comment: Plastic No-Lead Series Water Meter
+params_SchemaOrg:
+    package: scratch.schemaorg
+    name: 750JLPRS-.1
+    url: https://www.carlonmeter.com/jlp-meter-series
+    description: 0.1 gallon per pulse water meter with a 1" NPT connection, suitable for residential and light commercial applications.
+    sku: 750JLPRS-.1
+    manufacturer: http://example/catalog/manufacturer#carlonmeter
+    model: 750JLPRS
+sensors:
+     FlowSensor:
+      class: WaterFlowSensor
+cp:
+    pulseOutput: OnOffSignalOutletConnectionPoint
+    waterInlet: WaterInletConnectionPoint
+    waterOutlet: WaterOutletConnectionPoint
+sensors_observation_location:
+    - FlowSensor -> waterOutlet
+
