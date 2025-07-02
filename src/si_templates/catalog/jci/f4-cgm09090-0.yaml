@@ -16,7 +16,7 @@ params_SchemaOrg:
 cp:
     electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
     fcbus: RS485BidirectionalConnectionPoint
-    sabus: RS485BidirectionalConnectionPoint
+    sabus: scratch|SABusBidirectionalConnectionPoint
     ui1: UniversalInletConnectionPoint
     ui2: UniversalInletConnectionPoint
     ui3: UniversalInletConnectionPoint

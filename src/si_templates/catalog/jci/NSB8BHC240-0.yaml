@@ -1,0 +1,31 @@
+name: NSB8BHC240
+template_class:
+  - scratch|Product
+  - Controller
+params:
+  comment: NS T RH CO2 STPT WH LG
+params_SchemaOrg:
+  package: scratch.schemaorg
+  name: NSB8BHC240-0
+  url: https://www.solutionnavigator.com/sl/productDetailL6?sku=NSB8BHC240-0&sellerId=ControlsPropel
+  description: The NS Series Network Sensors function directly with Metasys® system Field Equipment Controllers (FECs), Metasys Network and Control Engines (NCEs), Advanced Application Field Equipment Controller (FACs), Metasys VAV Box Equipment Controllers (CVM) and General Purpose Application Controllers (CGM), VAV Modular Assembly (VMA16) Controllers, and Facility Explorer™ FX-PC Series Programmable Controllers (FX-PCGs, FX-PCVs, and FX-PCXs). The sensors are also compatible with Verasys® and Johnson Controls® Smart Equipment. The NS Series Network Sensors monitor zone temperature, relative humidity (RH), carbon dioxide (CO2), motion, and local temperature setpoint adjustments. The sensor transmits this data to a controller on the Sensor/Actuator (SA) bus. Some NS Series Network Sensors models include an onboard passive infrared (PIR) occupancy sensor that detects motion to determine if a space is occupied. This feature maximizes up to 30% energy savings in high-energy usage environments such as schools, dormitories, offices, hospitals, and hotels by adjusting the temperature of the space based on the occupancy status. In addition, the PIR occupancy sensor facilitates trending of floor space usage in these environments. The full color graphical LCD models use the graphical user interface to set a unique BACnet® address for applications that require multiple sensors.
+  sku: NSB8BHC240-0
+  manufacturer: http://example/catalog/manufacturer#jci
+  model: NSB8BHC240-0
+  brand: http://example/catalog/manufacturer/jci/brand#facility_explorer
+properties:
+  temperature_setpoint:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+#  temporary_occupancy:
+#    class: Occupancy
+sensors:
+  Temperature:
+    class: AirTemperatureSensor
+    hasUnit: UNIT.DEG_C
+  RelativeHumidity:
+    class: HumiditySensor
+  CarbonDioxide:
+    class: CO2Sensor
+cp:
+  sabus: scratch|SABusBidirectionalConnectionPoint

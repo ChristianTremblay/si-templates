@@ -1,0 +1,17 @@
+name: cvm_and_ns8000
+template_class:
+  - System
+  - scratch|ProductGroup
+catalog_source: si_templates|get_template
+params:
+  label: Office controller
+  comment: A controller (CVM) with a NS8000 room sensor
+from_catalog:
+  NS:
+    template: NSB8BTN240-0
+    comment: Room module
+  CVM:
+    template: f4-cvm03050-0
+    comment: The controller
+cvm_connections:
+  - CVM.sabus -> NS.sabus

@@ -1,27 +1,34 @@
 name: F4CVM03050
-template_class: 
+template_class:
   - scratch|Product
   - Controller
 params:
   comment: The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.
 params_SchemaOrg:
-    package: scratch
-    name: F4-CGM09090-0     
+    package: scratch.schemaorg
+    name: F4-CVM03050-0
     url: https://www.solutionnavigator.com/sl/productDetailL6?sku=F4-CVM03050-0&sellerId=ControlsPropel
     description: The Facility Explorer VAV Box Controllers (CVM) are models of a new, modernized family of equipment controllers which integrate in the Facility Explorer system. The CVM controllers are versatile equipment controllers designed to monitor, control, and integrate Variable Air Volume (VAV) equipment. These controllers support BACnet MS/TP and N2 communication protocols, and auto-detect which protocol is connected to it. In MS/TP mode, these equipment controllers are BACnet® network compliant devices. Controllers running in N2 mode can be used to maintain or modernize sites with installed legacy Johnson Controls® controllers.
     sku: F4-CVM03050-0
     manufacturer: http://example/catalog/manufacturer#jci
-    model: 4-CVM03050-0
+    model: F4-CVM03050-0
     brand: http://example/catalog/manufacturer/jci/brand#facility_explorer
     #image: https://res.cloudinary.com/selnavocprod/image/upload/v1566232507/f4-cvm03050-0.jpg
     #https://www.solutionnavigator.com/sl/downloadpage?id=a4z4w000002dbGcAAI
     #catalog: https://www.solutionnavigator.com/sl/downloadpage?id=a4zKk000000Dg5qIAC
     #product_bulletin: https://www.solutionnavigator.com/sl/downloadpage?id=a4zKk000000Dg6tIAC
     #technical bulletin: https://www.solutionnavigator.com/sl/downloadpage?id=a4zKk000000Dg6oIAC
+sensors:
+  AirFlowSensor:
+    class: AirFlowSensor
+    comment: This is in fact a velocity sensor, but it is used to measure the air flow in the VAV box.
+equipment:
+  internal_actuator:
+    class: scratch|ElectricalProportionalActuator
 cp:
     electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
     fcbus: RS485BidirectionalConnectionPoint
-    sabus: RS485BidirectionalConnectionPoint
+    sabus: scratch|SABusBidirectionalConnectionPoint
     ui1: UniversalInletConnectionPoint
     ui2: UniversalInletConnectionPoint
     ui3: UniversalInletConnectionPoint
@@ -32,3 +39,6 @@ cp:
     bo3: OnOffSignalOutletConnectionPoint
     co1: UniversalOutletConnectionPoint
     co2: UniversalOutletConnectionPoint
+    internal_bo1_bo2: ModulationSignalOutletConnectionPoint
+internal_connections:
+  - internal_bo1_bo2 -> internal_actuator.proportional_signal
