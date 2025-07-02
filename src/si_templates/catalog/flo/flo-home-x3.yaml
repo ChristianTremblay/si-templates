@@ -1,0 +1,50 @@
+name: flo-home-x3
+template_class:
+  - scratch|Product
+  - scratch|ChargingStation
+params:
+  comment: Plastic No-Lead Series Water Meter
+properties:  
+  output_power: 
+    class: ElectricPower
+    hasUnit: UNIT.KiloW
+    hasValue: 12.0
+  output_current: 
+    class: Amps
+    hasUnit: UNIT.A
+    hasValue: 50.0
+  effective_power:
+    class: ElectricPower
+    hasUnit: UNIT.KiloW
+functions:
+  PowerCalcFunction:
+    class: Function
+params_SchemaOrg:
+  package: scratch.schemaorg
+  name: flo-home-x3
+  url: https://store.flo.com/en/products/flo-home-x3
+  description: FLO Home® X3 50 Amp EV Charging Station
+  sku: 7flo-home-x3
+  manufacturer: http://example/catalog/manufacturer##flo
+  model: flo-home-x3
+equipment:
+  internal_controller:
+    class: Controller
+sensors:
+  CurrentSensor:
+    class: CurrentSensor
+  VoltageSensor:
+    class: VoltageSensor
+cp:
+  electricalInlet: Electricity_240VLL_1Ph_60HzInletConnectionPoint
+  electricalOutlet: ElectricalOutletConnectionPoint
+controllers_executes:
+  - internal_controller -> PowerCalcFunction
+function_uses: 
+  - PowerCalcFunction -> CurrentSensor.observes
+  - PowerCalcFunction -> VoltageSensor.observes
+function_produces:
+  - PowerCalcFunction -> effective_power
+sensors_observation_location:
+  - CurrentSensor -> electricalOutlet
+  - VoltageSensor -> electricalOutlet
