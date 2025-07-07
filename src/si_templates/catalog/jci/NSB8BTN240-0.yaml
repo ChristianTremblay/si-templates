@@ -14,12 +14,17 @@ params_SchemaOrg:
   model: NSB8BTN240-0
   brand: http://example/catalog/manufacturer/jci/brand#facility_explorer
 properties:
-  temperature_setpoint:
+  zone_temperature_setpoint:
     class: Temperature
     hasUnit: UNIT.DEG_C
+  zone_temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C 
 sensors:
   Temperature:
     class: AirTemperatureSensor
     hasUnit: UNIT.DEG_C
 cp:
   sabus: scratch|SABusBidirectionalConnectionPoint
+internal_references:
+  - Temperature.observes -> zone_temperature

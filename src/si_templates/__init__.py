@@ -81,5 +81,4 @@ def get_template(template_identifier: str) -> dict | None:
             return yaml.safe_load(f)
 
     except (FileNotFoundError, ModuleNotFoundError, IndexError) as e:
-        print(f"Error: Could not load template '{template_identifier}'. Reason: {e}")
-        return None
+        raise FileNotFoundError(f"Error: Could not load template '{template_identifier}'. Reason: {e}")

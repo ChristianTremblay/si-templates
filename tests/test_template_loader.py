@@ -10,7 +10,7 @@ def test_get_template_direct_vs_search():
 
     # --- Act ---
     # 1. Find the template using the direct, dot-separated path
-    direct_path_result = get_template("hvac.generic.airhandlingunit_connections")
+    direct_path_result = get_template("generic.airhandlingunit_connections")
 
     # 2. Find the template using the recursive search by name
     search_result = get_template("airhandlingunit")

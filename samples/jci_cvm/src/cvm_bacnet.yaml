@@ -1,0 +1,23 @@
+properties:
+  zone_temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+bacnet:
+  deviceObject:
+    class: DeviceObject
+    objectIdentifier: device,5204
+    vendorIdentifier: 5
+  DAVP:
+    class: AnalogInputObject
+    objectIdentifier: analogInput,1094
+    objectName: DA-VP
+  DAT:
+    class: AnalogInputObject
+    objectIdentifier: analogInput,10444
+    objectName: DA-T
+  ZNT:
+    class: AnalogInputObject
+    objectIdentifier: analogInput,249076
+    objectName: ZN-T
+bacnet_references:
+  - zone_temperature -> ZNT.presentValue

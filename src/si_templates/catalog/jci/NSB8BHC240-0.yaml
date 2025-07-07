@@ -14,9 +14,18 @@ params_SchemaOrg:
   model: NSB8BHC240-0
   brand: http://example/catalog/manufacturer/jci/brand#facility_explorer
 properties:
-  temperature_setpoint:
+  zone_temperature_setpoint:
     class: Temperature
     hasUnit: UNIT.DEG_C
+  zone_temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C 
+  zone_relative_humidity:
+    class: Humidity
+    hasUnit: UNIT.PERCENT
+  zone_carbon_dioxide:
+    class: CO2
+    hasUnit: UNIT.PPM
 #  temporary_occupancy:
 #    class: Occupancy
 sensors:
@@ -29,3 +38,5 @@ sensors:
     class: CO2Sensor
 cp:
   sabus: scratch|SABusBidirectionalConnectionPoint
+internal_references:
+  - zone_temperature -> Temperature.Temperature

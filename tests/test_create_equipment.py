@@ -2,7 +2,8 @@ from pathlib import Path
 
 from bob.core import bind_model_namespace, dump
 from bob.equipment.hvac.damper import Damper
-from bob.template import ProductFromTemplate, config_from_yaml, template_update
+from bob.template import config_from_yaml, template_update
+from scratch.schemaorg import ProductFromTemplate
 from header import ttl_test_header
 
 from si_templates import get_template
