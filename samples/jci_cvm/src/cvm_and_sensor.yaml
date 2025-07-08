@@ -14,7 +14,14 @@ from_catalog:
     template: f4-cvm03050-0
     addon: D:/0Programmes/Ashrae/si-templates/samples/jci_cvm/src/cvm_bacnet.yaml
     comment: The controller
+  DATH_Sensor:
+    template: 22DTH-51ML
+    comment: Duct sensor for temperature and humidity
 cvm_connections:
   - CVM.sabus -> NS.sabus
+  - DATH_Sensor.st -> CVM.ui1
+  - DATH_Sensor.ao2 -> CVM.ui2
 internal_references:
   - NS.zone_temperature -> CVM.zone_temperature
+  - DATH_Sensor.temperature -> CVM.discharge_air_temperature
+  - DATH_Sensor.humidity -> CVM.discharge_air_humidity

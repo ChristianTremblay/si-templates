@@ -2,6 +2,12 @@ properties:
   zone_temperature:
     class: Temperature
     hasUnit: UNIT.DEG_C
+  discharge_air_temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+  discharge_air_humidity:
+    class: RelativeHumidity
+    hasUnit: UNIT.PERCENT_RH
 bacnet:
   deviceObject:
     class: DeviceObject
@@ -15,9 +21,16 @@ bacnet:
     class: AnalogInputObject
     objectIdentifier: analogInput,10444
     objectName: DA-T
+  DAH:
+    class: AnalogInputObject
+    objectIdentifier: analogInput,10446
+    objectName: DA-H
   ZNT:
     class: AnalogInputObject
     objectIdentifier: analogInput,249076
     objectName: ZN-T
 bacnet_references:
   - zone_temperature -> ZNT.presentValue
+  - discharge_air_temperature -> DAT.presentValue
+  - discharge_air_humidity -> DAH.presentValue
+

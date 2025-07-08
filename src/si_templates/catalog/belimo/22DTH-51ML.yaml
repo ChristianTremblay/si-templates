@@ -1,0 +1,38 @@
+name: 22DTH-51ML
+template_class:
+  - scratch|Product
+  - Equipment
+params:
+  comment: Duct sensor Humidity / Temperature
+params_SchemaOrg:
+  package: scratch.schemaorg
+  name: 22DTH-51ML
+  url: https://www.belimo.com/us/shop/en_US/Sensors-Meters/Duct-Sensors-(Air)/22DTH-51ML/p?code=22DTH-51ML
+  description: Duct sensor Humidity / Temperature active, 0...5 V, 0...10 V, NTC10k (10k2) (passive), Probe Length 5.5" [140 mm], Probe diameter 0.77" [19.5 mm]
+  sku: 22DTH-51ML
+  manufacturer: http://example/catalog/manufacturer#belimo
+  model: 22DTH-51ML
+properties:
+  temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+  humidity:
+    class: RelativeHumidity
+    hasUnit: UNIT.PERCENT_RH
+sensors:
+  temperature_sensor:
+    class: AirTemperatureSensor
+    comment: Temperature sensor for duct
+    hasUnit: UNIT.DEG_C
+  humidity_sensor:
+    class: AirHumiditySensor
+    comment: Humidity sensor for duct
+    hasUnit: UNIT.PERCENT_RH
+cp:
+  electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+  st: ResistiveSignalOutletConnectionPoint
+  ao1: Modulated_0_10V_OutletConnectionPoint
+  ao2: Modulated_0_10V_OutletConnectionPoint
+internal_references:
+  - temperature_sensor.observes -> temperature
+  - humidity_sensor.observes -> humidity

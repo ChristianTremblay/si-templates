@@ -17,20 +17,20 @@ cp:
     electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
     fcbus: RS485BidirectionalConnectionPoint
     sabus: scratch|SABusBidirectionalConnectionPoint
-    ui1: UniversalInletConnectionPoint
-    ui2: UniversalInletConnectionPoint
-    ui3: UniversalInletConnectionPoint
-    ui4: UniversalInletConnectionPoint
-    ui5: UniversalInletConnectionPoint
-    ui6: UniversalInletConnectionPoint
+    ui1: ModulationSignalInletConnectionPoint
+    ui2: ModulationSignalInletConnectionPoint
+    ui3: ModulationSignalInletConnectionPoint
+    ui4: ModulationSignalInletConnectionPoint
+    ui5: ModulationSignalInletConnectionPoint
+    ui6: ModulationSignalInletConnectionPoint
     bi1: OnOffSignalInletConnectionPoint
     bi2: OnOffSignalInletConnectionPoint
     bo1: OnOffSignalOutletConnectionPoint
     bo2: OnOffSignalOutletConnectionPoint
     bo3: OnOffSignalOutletConnectionPoint
-    co1: UniversalOutletConnectionPoint
-    co2: UniversalOutletConnectionPoint
-    co3: UniversalOutletConnectionPoint
-    co4: UniversalOutletConnectionPoint
+    co1: ModulationSignalOutletConnectionPoint
+    co2: ModulationSignalOutletConnectionPoint
+    co3: ModulationSignalOutletConnectionPoint
+    co4: ModulationSignalOutletConnectionPoint
     ao1: ModulationSignalOutletConnectionPoint
     ao2: ModulationSignalOutletConnectionPoint
