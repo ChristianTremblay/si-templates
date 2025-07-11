@@ -1,0 +1,19 @@
+name: HUM_SENSOR
+template_class:
+  - Equipment
+params:
+  comment: Duct sensor Humidity 24VAC supply, 0-10VDC output
+properties:
+  humidity:
+    class: RelativeHumidity
+    hasUnit: UNIT.PERCENT_RH
+sensors:
+  humidity_sensor:
+    class: AirHumiditySensor
+    comment: Humidity sensor for duct
+    hasUnit: UNIT.PERCENT_RH
+cp:
+  electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+  hum_volt: Modulated_0_10V_OutletConnectionPoint
+internal_references:
+  - humidity_sensor.observes -> humidity

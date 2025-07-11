@@ -1,0 +1,18 @@
+name: RTD
+template_class:
+  - Equipment
+params:
+  comment: RTD sensor
+properties:
+  temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+sensors:
+  temperature_sensor:
+    class: AirTemperatureSensor
+    comment: Temperature sensor for duct
+    hasUnit: UNIT.DEG_C
+cp:
+  rtd: ResistiveSignalOutletConnectionPoint
+internal_references:
+  - temperature_sensor.observes -> temperature

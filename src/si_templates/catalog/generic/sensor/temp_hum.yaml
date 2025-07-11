@@ -1,0 +1,29 @@
+name: 22DTH-51ML
+template_class:
+  - Equipment
+params:
+  comment: Duct sensor Humidity / Temperature, 24VAC supply
+properties:
+  temperature:
+    class: Temperature
+    hasUnit: UNIT.DEG_C
+  humidity:
+    class: RelativeHumidity
+    hasUnit: UNIT.PERCENT_RH
+sensors:
+  temperature_sensor:
+    class: AirTemperatureSensor
+    comment: Temperature sensor for duct
+    hasUnit: UNIT.DEG_C
+  humidity_sensor:
+    class: AirHumiditySensor
+    comment: Humidity sensor for duct
+    hasUnit: UNIT.PERCENT_RH
+cp:
+  electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+  rtd: ResistiveSignalOutletConnectionPoint
+  hum_volt: Modulated_0_10V_OutletConnectionPoint
+  temp_volt: Modulated_0_10V_OutletConnectionPoint
+internal_references:
+  - temperature_sensor.observes -> temperature
+  - humidity_sensor.observes -> humidity

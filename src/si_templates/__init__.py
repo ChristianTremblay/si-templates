@@ -71,6 +71,9 @@ def get_template(template_identifier: str) -> dict | None:
             if found_paths:
                 # Default to using the first result found
                 template_path = found_paths[0]
+        if template_path is None:
+            # Maybe they provided a full path
+            template_path = Path(template_identifier)
 
         if not template_path or not template_path.is_file():
             raise FileNotFoundError(
@@ -81,4 +84,6 @@ def get_template(template_identifier: str) -> dict | None:
             return yaml.safe_load(f)
 
     except (FileNotFoundError, ModuleNotFoundError, IndexError) as e:
-        raise FileNotFoundError(f"Error: Could not load template '{template_identifier}'. Reason: {e}")
+        raise FileNotFoundError(
+            f"Error: Could not load template '{template_identifier}'. Reason: {e}"
+        )
