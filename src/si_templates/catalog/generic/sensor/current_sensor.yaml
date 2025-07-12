@@ -1,0 +1,19 @@
+name: CURRENT_SENSOR
+template_class:
+  - Equipment
+params:
+  comment: 0-10VDC current transmitter
+properties:
+  current:
+    class: Amps
+    hasUnit: UNIT.A
+  amps_rating:
+    class: Amps
+equipment:
+  current_sensor:
+    class: CurrentSensor
+    comment: Current sensor with dry contact output
+cp:
+  outputSignal: Modulated_0_10V_OutletConnectionPoint
+internal_references:
+  - current_sensor.observes -> current

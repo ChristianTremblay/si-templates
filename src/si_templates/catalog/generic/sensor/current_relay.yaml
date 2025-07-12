@@ -1,0 +1,22 @@
+name: RTD
+template_class:
+  - Equipment
+params:
+  comment: RTD sensor
+properties:
+  current:
+    class: Temperature
+    hasUnit: UNIT.A
+  amps_rating:
+    class: Amps
+  onOffStatus:
+    class: OnOffStatus
+equipment:
+  current_sensor:
+    class: CurrentRelay
+    comment: Current sensor with dry contact output
+cp:
+  dryContact: OnOffSignalOutletConnectionPoint
+internal_references:
+  - current_sensor.observes -> current
+  - current_sensor.onOffStatus -> onOffStatus

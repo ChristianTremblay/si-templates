@@ -1,0 +1,20 @@
+name: DIFFERENTIAL_PRESSURE_SENSOR
+template_class:
+  - Equipment
+params:
+  comment: Duct sensor Humidity 24VAC supply, 0-10VDC output
+properties:
+  differential_pressure:
+    class: DifferentialStaticPressure
+    hasUnit: UNIT.PERCENT_RH
+    ofMedium: Fluid.Air
+sensors:
+  pressure_sensor:
+    class: AirDifferentialStaticPressureSensor
+    comment: Differential Pressure Sensor for Air
+    hasUnit: UNIT.Pa
+cp:
+  electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+  pressure_volt: Modulated_0_10V_OutletConnectionPoint
+internal_references:
+  - pressure_sensor.observes -> differential_pressure
