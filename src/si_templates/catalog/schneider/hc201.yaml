@@ -1,0 +1,28 @@
+name: ELECTRIC_DUCT_HUMIDISTAT
+template_class:
+  - Equipment
+params:
+  comment: Electric Duct Humidistat Two-Position, inspired by HC-201 from Schneider Electric
+properties:
+  humidity_setpoint:
+    class: RelativeHumidity
+    hasUnit: UNIT.PERCENT_RH
+    hasValue: 85
+  output:
+    class: OnOffStatus
+sensors:
+  humidity_sensor:
+    class: AirHumiditySensor
+    comment: Humidity sensor for duct
+    hasUnit: UNIT.PERCENT_RH
+cp:
+  NO_output: OnOffSignalOutletConnectionPoint
+  NC_output: OnOffSignalOutletConnectionPoint
+functions:
+  humidistat_function:
+    class: Function
+functions_inputs:
+  - humidistat_function -> humidity_sensor.observes
+  - humidistat_function -> humidity_setpoint
+functions_outputs:
+  - humidistat_function -> output

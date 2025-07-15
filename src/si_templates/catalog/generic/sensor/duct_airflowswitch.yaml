@@ -1,0 +1,20 @@
+name: DUCT_AIRFLOW_SWITCH
+template_class:
+  - Equipment
+params:
+  comment: AIR FLOW SWITCH, inspired from DriSteem 406190 Air Flow Switch
+properties:
+  output:
+    class: OnOffStatus
+equipment:
+  pressure_sensor:
+    class: AirDifferentialStaticPressureSensor
+cp:
+  dryContact: OnOffSignalOutletConnectionPoint
+functions:
+  airflow_switch_function:
+    class: Function
+functions_inputs:
+  - airflow_switch_function -> pressure_sensor.observes
+functions_outputs:
+  - airflow_switch_function -> output

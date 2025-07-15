@@ -1,0 +1,13 @@
+name: HUMIDIFIER_CONTROLLER
+template_class: 
+  - Controller
+params:
+  comment: This is a generic controller for a humidifier with BACnet MSTP and 24V electrical connections.
+cp:
+    electricalInlet: Electricity_24VLN_1Ph_60HzInletConnectionPoint
+    bacnet_mstp: RS485BidirectionalConnectionPoint
+    command_signal: ModulationSignalInletConnectionPoint
+    modulation_signal: ModulationSignalInletConnectionPoint
+    alarm_signal: OnOffSignalOutletConnectionPoint
+    flow_switch_input: OnOffSignalInletConnectionPoint
+    humidity_high_limit_input: OnOffSignalInletConnectionPoint

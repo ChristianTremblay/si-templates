@@ -1,0 +1,36 @@
+name: HUMIDIFIER
+template_class:
+  - Humidifier
+catalog_source: si_templates|get_template
+params:
+  comment: Humidifier
+properties:
+  alarmStatus:
+    class: NormalAlarmStatus
+from_catalog:
+  humidistat: 
+      template: generic.sensor.duct_humidistat
+  flow_switch:
+    template: generic.sensor.duct_airflowswitch
+  controller:
+    template: generic.humidifier_controller
+equipment:
+  electrical_transformer_600_24:
+    class: Transformer 
+    electricalInlet: Electricity_600VLL_3Ph_60HzInletConnectionPoint
+    electricalOutlet: Electricity_24VLN_1Ph_60HzOutletConnectionPoint
+electrical_connections:
+  - electrical_transformer_600_24.electricalOutlet -> controller.electricalInlet
+cp:
+  electricalInlet: Electricity_600VLL_3Ph_60HzInletConnectionPoint
+  command_signal: OnOffSignalInletConnectionPoint
+  modulation_signal: ModulationSignalInletConnectionPoint
+  alarm_signal: OnOffSignalOutletConnectionPoint
+signal_connections:
+  - humidistat.NO_output -> controller.humidity_high_limit_input
+  - flow_switch.dryContact -> controller.flow_switch_input
+controller_mapsTo:
+  - electrical_transformer_600_24.electricalInlet -> electricalInlet
+  - controller.command_signal -> command_signal
+  - controller.modulation_signal -> modulation_signal
+  - controller.alarm_signal -> alarm_signal
