@@ -73,8 +73,13 @@ def get_template(template_identifier: str) -> dict | None:
                 # Default to using the first result found
                 template_path = found_paths[0]
         if template_path is None:
-            # Maybe they provided a full path
-            template_path = Path(template_identifier)
+            # Check if it's a relative path from the current working directory
+            rel_path = Path(template_identifier)
+            if rel_path.is_file():
+                template_path = rel_path
+            else:
+                # Maybe they provided a full path
+                template_path = Path(template_identifier)
 
         if not template_path or not template_path.is_file():
             raise FileNotFoundError(

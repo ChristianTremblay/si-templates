@@ -126,7 +126,7 @@
             "additionalProperties": {
                 "type": "object",
                 "properties": {
-                    "template": { "type": "string", "description": "Referenced template name. Example: 'NSB8BTN240-0'" },
+                    "template": { "type": "string", "description": "Referenced template name. Example: 'NSB8BTN240-0'. Relative path (from where python is executed) or full path can be used to locate the template." },
                     "addon": { "type": "string", "description": "Optional additional configuration for the equipment referred above in 'template'. Example of addon could be a BACnet profile for an equipment." },
                     "comment": { "type": "string", "description": "Description of the referenced template. Example: 'Room sensor module'" }
                 },
