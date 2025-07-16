@@ -1,0 +1,222 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "SI Template Schema",
+    "type": "object",
+    "properties": {
+        "name": {
+            "type": "string",
+            "description": "Human-readable name or identifier for the template. Example: 'AHU_Main'"
+        },
+        "template_class": {
+            "type": "array",
+            "description": "List of class names (capitalized, no spaces) or package|Classname references. Example: ['System', 'scratch|Product', 'si_templates|Controller']",
+            "items": {
+                "type": "string",
+                "pattern": "^([A-Z][A-Za-z0-9_]*|[^|]+\\|[A-Z][A-Za-z0-9_]*)$",
+                "description": "Class name or package|Classname reference. Example: 'Controller', 'scratch|Product'"
+            }
+        },
+        "params": {
+            "type": "object",
+            "description": "Dictionary of parameters and metadata for the template (e.g., comment, label). Example: {'label': 'Main Air Handling Unit', 'comment': 'AHU serving two zones', 'version': 1.0, 'enabled': true}",
+            "additionalProperties": {
+                "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                ]
+            }
+        },
+        "params_SchemaOrg": {
+            "type": "object",
+            "description": "Optional Schema.org metadata for catalog integration. Example: {'package': 'scratch.schemaorg', 'name': 'AHU_Main', 'url': 'https://example.com/ahu_main', 'description': 'Main air handling unit for building', 'sku': 'AHU-001', 'manufacturer': 'http://example.com/manufacturer#acme', 'model': 'AHU-2025', 'brand': 'http://example.com/brand#acme'}",
+            "properties": {
+                "package": { "type": "string", "description": "Schema.org package name. Example: 'scratch.schemaorg'" },
+                "name": { "type": "string", "description": "Product or entity name. Example: 'AHU_Main'" },
+                "url": { "type": "string", "description": "URL to product or documentation. Example: 'https://example.com/ahu_main'" },
+                "description": { "type": "string", "description": "Detailed description. Example: 'Main air handling unit for building'" },
+                "sku": { "type": "string", "description": "Stock keeping unit. Example: 'AHU-001'" },
+                "manufacturer": { "type": "string", "description": "Manufacturer URI or name. Example: 'http://example.com/manufacturer#acme'" },
+                "model": { "type": "string", "description": "Model identifier. Example: 'AHU-2025'" },
+                "brand": { "type": "string", "description": "Brand URI or name. Example: 'http://example.com/brand#acme'" }
+            },
+            "additionalProperties": true
+        },
+        "catalog_source": {
+            "type": "string",
+            "pattern": "^[^|]+\\|[^|]+$",
+            "description": "Reference to a catalog source in the format package|function. Example: 'si_templates|get_template'"
+        },
+        "junctions": {
+            "type": "object",
+            "description": "Defines junction points (e.g., electrical, air, water) and their properties. Example: {'VoltageSupply600VAC': {'class': 'Junction', 'comment': '600VAC Voltage Supply', 'hasMedium': 'Electricity.AC'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": { "type": "string", "description": "Class of the junction. Example: 'Junction'" },
+                    "comment": { "type": "string", "description": "Description of the junction. Example: '600VAC Voltage Supply'" },
+                    "hasMedium": { "type": "string", "description": "Medium type (e.g., Electricity.AC, Fluid.Air). Example: 'Electricity.AC'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "connections": {
+            "type": "object",
+            "description": "Defines named connection objects and their properties. Example: {'supply_air': {'class': 'AirConnection', 'comment': 'Connects supply air duct to AHU'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": { "type": "string", "description": "Class of the connection. Example: 'AirConnection'" },
+                    "comment": { "type": "string", "description": "Description of the connection. Example: 'Connects supply air duct to AHU'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "equipment": {
+            "type": "object",
+            "description": "Defines equipment components and their properties. Example: {'supply_fan': {'class': 'Fan', 'comment': 'Main supply fan'}, 'filter': {'class': 'Filter', 'comment': 'MERV 13 filter'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": { "type": "string", "description": "Class of the equipment. Example: 'Fan'" },
+                    "comment": { "type": "string", "description": "Description of the equipment. Example: 'Main supply fan'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "properties": {
+            "type": "object",
+            "description": "Defines properties for the template, such as sensor readings or setpoints. Example: {'zone_temperature': {'class': 'Temperature', 'hasUnit': 'UNIT.DEG_C', 'comment': 'Zone temperature'}, 'humidity': {'class': 'RelativeHumidity', 'hasUnit': 'UNIT.PERCENT_RH', 'hasValue': 45, 'comment': 'Zone humidity'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": { "type": "string", "description": "Class of the property (e.g., Temperature, RelativeHumidity). Example: 'Temperature'" },
+                    "hasUnit": { "type": "string", "description": "Unit of measurement. Example: 'UNIT.DEG_C'" },
+                    "hasValue": { "description": "Default or initial value. Example: 45" },
+                    "comment": { "type": "string", "description": "Description of the property. Example: 'Zone temperature'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "sensors": {
+            "type": "object",
+            "description": "Defines sensors and their properties. Example: {'temp_sensor': {'class': 'AirTemperatureSensor', 'comment': 'Measures supply air temperature', 'hasUnit': 'UNIT.DEG_C'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": { "type": "string", "description": "Class of the sensor. Example: 'AirTemperatureSensor'" },
+                    "comment": { "type": "string", "description": "Description of the sensor. Example: 'Measures supply air temperature'" },
+                    "hasUnit": { "type": "string", "description": "Unit of measurement. Example: 'UNIT.DEG_C'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "cp": {
+            "type": "object",
+            "description": "Defines connection points for the equipment or system. Example: {'electricalInlet': 'Electricity_240VLL_1Ph_60HzInletConnectionPoint', 'airOutlet': 'AirOutletConnectionPoint', 'scratch|CustomPoint': 'CustomConnectionPoint'}",
+            "additionalProperties": {
+                "type": "string",
+                "pattern": "^([A-Z][A-Za-z0-9_]*|[^|]+\\|[A-Z][A-Za-z0-9_]*)$",
+                "description": "Connection point name or package|Classname reference. Example: 'AirOutletConnectionPoint', 'scratch|CustomPoint'"
+            }
+        },
+        "from_catalog": {
+            "type": "object",
+            "description": "References to other catalog templates to compose this template. Example: {'NS': {'template': 'NSB8BTN240-0', 'comment': 'Room sensor module'}, 'CVM': {'template': 'f4-cvm03050-0', 'comment': 'Controller module'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "template": { "type": "string", "description": "Referenced template name. Example: 'NSB8BTN240-0'" },
+                    "addon": { "type": "string", "description": "Optional additional configuration for the equipment referred above in 'template'. Example of addon could be a BACnet profile for an equipment." },
+                    "comment": { "type": "string", "description": "Description of the referenced template. Example: 'Room sensor module'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "internal_references": {
+            "type": "array",
+            "description": "Defines internal property mappings using ' -> ' as a separator. Example: ['temp_sensor.observes -> zone_temperature', 'humidity_sensor.observes -> humidity']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Mapping in the format 'entity.property -> entity.property'. Example: 'temp_sensor.observes -> zone_temperature'"
+            }
+        },
+        "internal_mapsTo": {
+            "type": "array",
+            "description": "Defines internal mapsTo property mappings using ' -> ' as a separator. Example: ['zone_temperature -> controller.zone_temp']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Mapping in the format 'entity.property -> entity.property'. Example: 'zone_temperature -> controller.zone_temp'"
+            }
+        },
+        "functions": {
+            "type": "object",
+            "description": "Defines functions or calculations performed by the template. Example: {'airflow_calc': {'class': 'Function', 'comment': 'Calculates airflow from pressure'}}",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "class": {
+                        "type": "string",
+                        "pattern": "^([A-Z][A-Za-z0-9_]*|[^|]+\\|[A-Z][A-Za-z0-9_]*)$",
+                        "description": "Function class name or package|Classname reference. Example: 'Function'"
+                    },
+                    "comment": { "type": "string", "description": "Description of the function. Example: 'Calculates airflow from pressure'" }
+                },
+                "additionalProperties": true
+            }
+        },
+        "functions_inputs": {
+            "type": "array",
+            "description": "Defines function input mappings using ' -> ' as a separator. Example: ['airflow_calc -> pressure_sensor.differential_pressure']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Input mapping in the format 'entity.property -> entity.property'. Example: 'airflow_calc -> pressure_sensor.differential_pressure'"
+            }
+        },
+        "functions_outputs": {
+            "type": "array",
+            "description": "Defines function output mappings using ' -> ' as a separator. Example: ['airflow_calc -> airflow']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Output mapping in the format 'entity.property -> entity.property'. Example: 'airflow_calc -> airflow'"
+            }
+        },
+        "sensors_observation_location": {
+            "type": "array",
+            "description": "Defines where sensors observe properties using ' -> ' as a separator. Example: ['temp_sensor -> supply_air']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Observation mapping in the format 'entity.property -> entity.property'. Example: 'temp_sensor -> supply_air'"
+            }
+        },
+        "boundaries": {
+            "type": "array",
+            "description": "Defines boundary connection points for the system. Example: ['supply_air.inlet', 'supply_air.outlet']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)",
+                "description": "Boundary in the format 'entity.property' or single word. Example: 'supply_air.inlet'"
+            }
+        }
+    },
+    "patternProperties": {
+        "^[A-Za-z0-9]+_connections$": {
+            "type": "array",
+            "description": "Defines connections between entities using ' -> ' as a separator. Example: ['entity1.outlet -> entity2.inlet']",
+            "items": {
+                "type": "string",
+                "pattern": "([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*) -> ([A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)$",
+                "description": "Connection in the format 'entity.property -> entity.property'. Example: 'entity1.outlet -> entity2.inlet'"
+            }
+        }
+    },
+    "required": [
+        "name",
+        "template_class"
+    ]
+}

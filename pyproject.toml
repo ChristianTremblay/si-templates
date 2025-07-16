@@ -9,10 +9,15 @@ description = "A package providing YAML templates for si-builder."
 readme = "README.md"
 requires-python = ">=3.8"
 # Add other metadata like authors, license, etc.
-
+dependencies = [
+    "jsonschema>=4.0.0",
+    "pyyaml",
+    "bob",
+    "scratch",
+]
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 # Use a recursive glob (**) to include YAML files in subdirectories.
-si_templates = ["catalog/**/*.yaml", "catalog/**/*.yml"]
+si_templates = ["catalog/**/*.yaml", "catalog/**/*.yml", "schema.json"]

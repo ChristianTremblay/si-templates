@@ -2,7 +2,8 @@ import warnings  # Import the warnings module
 from importlib import resources
 from importlib.resources.abc import Traversable
 from pathlib import Path
-
+from jsonschema import validate, ValidationError
+import json
 import yaml
 
 from .catalog import jci
@@ -80,8 +81,19 @@ def get_template(template_identifier: str) -> dict | None:
                 f"Template '{template_identifier}' could not be found."
             )
 
+        with resources.files("si_templates").joinpath("schema.json").open("r", encoding="utf-8") as schema_file:
+            schema = json.load(schema_file)
         with template_path.open("r", encoding="utf-8") as f:
-            return yaml.safe_load(f)
+            template = yaml.safe_load(f)
+            # Validate
+            try:
+                validate(instance=template, schema=schema)
+                return template
+            except ValidationError as e:
+                raise ValueError(
+                    f"Template '{template_identifier}' is not valid according to the schema."
+                )
+            
 
     except (FileNotFoundError, ModuleNotFoundError, IndexError) as e:
         raise FileNotFoundError(
