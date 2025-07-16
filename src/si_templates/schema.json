@@ -12,7 +12,7 @@
             "description": "List of class names (capitalized, no spaces) or package|Classname references. Example: ['System', 'scratch|Product', 'si_templates|Controller']",
             "items": {
                 "type": "string",
-                "pattern": "^([A-Z][A-Za-z0-9_]*|[^|]+\\|[A-Z][A-Za-z0-9_]*)$",
+                "pattern": "^([A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*|[^|]+\\|[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)$",
                 "description": "Class name or package|Classname reference. Example: 'Controller', 'scratch|Product'"
             }
         },

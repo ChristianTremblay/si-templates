@@ -81,7 +81,9 @@ def get_template(template_identifier: str) -> dict | None:
                 f"Template '{template_identifier}' could not be found."
             )
 
-        with resources.files("si_templates").joinpath("schema.json").open("r", encoding="utf-8") as schema_file:
+        with resources.files("si_templates").joinpath("schema.json").open(
+            "r", encoding="utf-8"
+        ) as schema_file:
             schema = json.load(schema_file)
         with template_path.open("r", encoding="utf-8") as f:
             template = yaml.safe_load(f)
@@ -91,9 +93,13 @@ def get_template(template_identifier: str) -> dict | None:
                 return template
             except ValidationError as e:
                 raise ValueError(
-                    f"Template '{template_identifier}' is not valid according to the schema."
+                    f"Template '{template_identifier}' is not valid according to the schema.\n"
+                    f"Error: {e.message}\n"
+                    f"Path: {'/'.join([str(p) for p in e.path])}\n"
+                    f"Validator: {e.validator}\n"
+                    f"Validator value: {e.validator_value}\n"
+                    f"Instance: {e.instance}"
                 )
-            
 
     except (FileNotFoundError, ModuleNotFoundError, IndexError) as e:
         raise FileNotFoundError(

@@ -1,4 +1,6 @@
 name: ahu_template
+template_class:
+    - System
 params: 
     label: AHU
     comment: AHU delivering air to 2 VAV boxes
@@ -57,7 +59,7 @@ equipment:
 air_connections:
     - OADPR -> mixedAir
     - MADPR -> mixedAir
-    - mixedAir ->, FILTER
+    - mixedAir -> FILTER
     - FILTER -> CLGCOIL
     - CLGCOIL -> SF
     - SF -> HTGCOIL
@@ -73,5 +75,3 @@ electrical_connections:
 
 sensors_observation_location:
     - SA-T -> supplyAir
-
-bacnet_references:

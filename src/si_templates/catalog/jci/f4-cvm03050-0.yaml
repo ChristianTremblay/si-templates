@@ -48,7 +48,7 @@ cp:
   co2: ModulationSignalOutletConnectionPoint
   internal_bo1_bo2: ModulationSignalOutletConnectionPoint
 internal_mapsTo:
-  - internal_actuator.proportional_signal -> internal_bo1_bo2
+  - internal_actuator.modulation_signal -> internal_bo1_bo2
 functions:
   airflow_calc:
     class: Function
